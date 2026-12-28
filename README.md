@@ -2,30 +2,27 @@
 
 Registro de atenciones a postulantes: ficha por RUT, temáticas, carreras, admisión especial, derivaciones, reportes y exportación. Tercer software para Admisión, con el mismo stack del tótem (React + Vite + Supabase + Vercel).
 
-## Probarlo sin configurar nada
+## Ramas y despliegue automático
 
-```
-npm install
-npm run demo
-```
+| Rama | Qué es | Dónde se publica |
+|---|---|---|
+| `main` | Versión final | Vercel (la página) y Supabase (las tablas), con cada push |
+| `demo` | La misma app con datos inventados, sin servidor | GitHub Pages: https://craulii.github.io/atencion-usm-admision/ |
 
-Usa datos inventados que se borran al recargar. Usuarios de prueba, todos con contraseña `demo`: `coordinacion`, `promotor`, `promotor2`, `asistente`, `admision` y `debaja` (sin acceso, para ver el bloqueo). Están fijos en `src/lib/driver-demo.js` y no existen en producción. La demo corre el mismo SQL de producción dentro del navegador.
+Para llevar cambios de `main` a la demo: `git checkout demo && git merge main && git push`.
 
-Cada push a `main` publica esta misma demo en GitHub Pages: https://craulii.github.io/atencion-usm-admision/. Pages solo sirve para mostrarla; el sistema real va en Vercel.
+## Cómo está conectado
 
-## Dejarlo en producción
+1. **Supabase**, Project Settings > Integrations: GitHub conectado a este repositorio, carpeta `.`, rama de producción `main`, con *Deploy to production* activo. Aplica los archivos nuevos de `supabase/migrations/`.
+2. **Vercel**: proyecto importado desde este repositorio. Las llaves las entrega Supabase (Integrations > Vercel); no se copian a mano ni van en el repositorio.
+3. En **Authentication**, los registros públicos están desactivados. En *Rate Limits*, el límite de inicios de sesión por IP debe ser holgado (100): todo el Centro sale a internet por la misma IP.
+4. Los usuarios se crean en Administración > Usuarios, y los destinos que son personas en Administración > Listas. No guardes nombres ni contraseñas en este repositorio: es público.
 
-1. **Supabase**: crea un proyecto nuevo, separado del tótem. En SQL Editor corre `supabase/01_esquema.sql` y luego `supabase/02_catalogos.sql`.
-2. En **Authentication**, desactiva los registros públicos (*Allow new users to sign up*). En *Rate Limits*, sube el límite de inicios de sesión por IP (100 basta): todo el Centro sale a internet por la misma IP.
-3. Copia `.env.example` a `.env.local` y llena los tres valores (Project Settings > API).
-4. Crea la primera cuenta de Coordinación. Muestra la contraseña una sola vez:
-   ```
-   npm run crear-admin -- usuario "Nombre Apellido"
-   ```
-5. **Vercel**: importa el repositorio y agrega las mismas tres variables. `SUPABASE_SERVICE_ROLE_KEY` es secreta: nunca le pongas el prefijo `VITE_`.
-6. Entra con esa cuenta. Agrega los destinos que son personas en Administración > Listas y crea al equipo en Administración > Usuarios. No guardes nombres ni contraseñas en este repositorio: es público.
+Usa un plan de Supabase con respaldo diario (Pro) cuando haya datos reales. El gratuito no lo incluye y pausa el proyecto si pasa una semana sin uso.
 
-Usa un plan de Supabase con respaldo diario (Pro). El gratuito no lo incluye y pausa el proyecto si pasa una semana sin uso.
+## Trabajar en local
+
+Copia `.env.example` a `.env.local` con las llaves de una base **de pruebas** y corre `npm install` y `npm run dev`. `npm run crear-admin -- usuario "Nombre Apellido"` crea la primera cuenta de Coordinación en esa base.
 
 ## Quién puede qué
 
@@ -49,20 +46,19 @@ Todo esto lo hace Coordinación en **Administración**:
 ## Dónde está cada cosa
 
 ```
-supabase/01_esquema.sql   tablas, permisos y reglas de negocio (lo importante vive aquí)
-supabase/02_catalogos.sql listas iniciales
+supabase/migrations/      tablas, permisos, reglas de negocio y listas iniciales (lo importante vive aquí)
 api/usuarios.js           crear cuentas y cambiar contraseñas (función de Vercel)
 src/pantallas/            una por pantalla; Listado sirve para mías, todas y pendientes
 src/componentes/          formulario, detalle y piezas comunes
-src/lib/driver-*.js       conexión real y conexión de la demo
+src/lib/conexion.js       llamadas a Supabase
 ```
 
-Las tablas están cerradas: el navegador solo puede llamar a las funciones de la sección "API" del esquema, que revisan el rol en cada llamada. Para cambiar una regla, edita la función, corre `npm test` y pega la versión nueva en el SQL Editor con `create or replace function`.
+Las tablas están cerradas: el navegador solo puede llamar a las funciones de la sección "API" del esquema, que revisan el rol en cada llamada. Para cambiar una regla, agrega un archivo en `supabase/migrations/` con `create or replace function`, corre `npm test` y haz push.
 
 ## Pruebas
 
 - `npm test`: reglas de negocio y permisos sobre un Postgres en memoria.
-- `npm run e2e`: recorrido con navegador. Requiere Chrome y `npm run demo` corriendo.
+- `npm run e2e`: recorrido con navegador contra una base de pruebas (requiere Chrome).
 
 ## Pendiente de Admisión
 

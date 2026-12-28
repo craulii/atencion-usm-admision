@@ -1,13 +1,14 @@
 // Función de Vercel. Crea cuentas y cambia contraseñas, que es lo único que
 // necesita la llave de servicio. Esa llave nunca llega al navegador.
 import { createClient } from '@supabase/supabase-js';
+import { leerEntorno } from '../src/lib/entorno.js';
 import { aCorreo, usuarioValido, CLAVE_MIN } from '../src/lib/usuario.js';
 
 const responder = (estado, cuerpo) => Response.json(cuerpo, { status: estado });
 
 export async function POST(request) {
-  const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: anon, SUPABASE_SERVICE_ROLE_KEY: servicio } = process.env;
-  if (!url || !anon || !servicio) return responder(500, { error: 'Falta SUPABASE_SERVICE_ROLE_KEY en las variables de Vercel.' });
+  const { url, publica: anon, secreta: servicio } = leerEntorno(process.env);
+  if (!url || !anon || !servicio) return responder(500, { error: 'Falta la llave secreta de Supabase en Vercel.' });
 
   const autorizacion = request.headers.get('authorization') || '';
   const sinSesion = { auth: { persistSession: false, autoRefreshToken: false } };

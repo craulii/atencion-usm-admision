@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { rpc, crearUsuario, cambiarClave } from '#driver';
+import { rpc, crearUsuario, cambiarClave } from '../lib/conexion';
 import { Campo, Error, Ventana, useAccion, useSesion } from '../componentes/ui';
 import Cambios from '../componentes/Cambios';
 import { plural } from '../lib/formato';

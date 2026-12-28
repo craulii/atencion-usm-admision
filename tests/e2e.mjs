@@ -1,12 +1,12 @@
 // Recorrido completo con un navegador de verdad.
-//   Demo:  npm run demo   y en otra terminal:  npm run e2e
-//   Real:  URL=http://localhost:5173 ADMIN=usuario CLAVE=... npm run e2e   (solo contra una base de pruebas)
+//   URL=http://localhost:5173 ADMIN=usuario CLAVE=... npm run e2e
+// Crea datos de prueba: úsalo solo contra una base de pruebas, nunca en producción.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const { URL: base = 'http://localhost:5173', ADMIN, CLAVE, FOTOS, CHROME = 'chrome' } = process.env;
-const real = Boolean(ADMIN);
+if (!ADMIN || !CLAVE) { console.error('Faltan ADMIN y CLAVE.'); process.exit(1); }
 const nav = await chromium.launch({ channel: CHROME, args: ['--no-sandbox'] });
 const fallas = [];
 async function pagina(tam = { width: 1366, height: 850 }) {
@@ -19,7 +19,6 @@ async function pagina(tam = { width: 1366, height: 850 }) {
 const foto = (p, n, o) => FOTOS && p.screenshot({ path: `${FOTOS}/${n}.png`, ...o });
 const paso = (t) => console.log('ok -', t);
 async function entrar(p, u, c) {
-  // Sin recargar: en la demo, recargar borra los datos.
   await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill(c);
   await p.getByRole('button', { name: 'Entrar' }).click();
 }
@@ -31,14 +30,8 @@ const semilla = 2000000 + (Date.now() % 700000);
 
 const p = await pagina();
 await p.goto(base); await p.getByLabel('Usuario').waitFor(); await foto(p, '01-ingreso');
-if (!real) {
-  for (const [u, texto] of [['promotor', 'Ingresa el RUT para comenzar'], ['promotor2', 'Ingresa el RUT para comenzar'], ['asistente', 'Casos derivados a Asistente social'], ['admision', 'Casos derivados a Equipo de Admisión'], ['coordinacion', 'Ingresa el RUT para comenzar']]) {
-    await p.getByRole('button', { name: u, exact: true }).click(); await p.getByText(texto).waitFor(); await salir(p);
-  }
-  await p.getByRole('button', { name: 'debaja', exact: true }).click(); await p.getByText('Tu usuario no tiene acceso').waitFor(); paso('usuarios de prueba de todos los roles');
-}
-await entrar(p, real ? ADMIN : 'coordinacion', 'mala'); await p.getByText('Usuario o contraseña incorrectos.').waitFor();
-await p.getByLabel('Contraseña').fill(real ? CLAVE : 'demo'); await p.getByRole('button', { name: 'Entrar' }).click();
+await entrar(p, ADMIN, 'mala'); await p.getByText('Usuario o contraseña incorrectos.').waitFor();
+await p.getByLabel('Contraseña').fill(CLAVE); await p.getByRole('button', { name: 'Entrar' }).click();
 await p.getByText('Ingresa el RUT para comenzar').waitFor(); paso('ingreso correcto e incorrecto');
 
 // Coordinación crea cuentas
@@ -82,7 +75,7 @@ await p.waitForFunction(() => document.activeElement?.hasAttribute('data-nombres
 await p.keyboard.type('Martina'); await p.keyboard.press('Tab'); await p.keyboard.type('Ejemplo Prueba'); await p.keyboard.press('Tab');
 await p.keyboard.type('martina@ejemplo.cl'); await p.keyboard.press('Tab'); await p.keyboard.type('987654321'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
 assert.equal(await p.getByLabel('Teléfono o WhatsApp').inputValue(), '+56 9 8765 4321');
-await p.keyboard.press('Control+Enter'); await p.getByText('Falta completar 4 datos').waitFor(); await foto(p, '03-errores', { fullPage: true });
+await p.keyboard.press('Control+Enter'); await p.getByText('Falta completar 4 datos').waitFor(); await p.waitForTimeout(100); await foto(p, '03-errores', { fullPage: true });
 await chip(p, 'Canal', 'Presencial').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Tab');
 for (const t of ['paes', 'mujeres', 'aranceles', 'mallas', 'campus', `pegado ${suf}`]) { await p.keyboard.type(t); await p.keyboard.press('Enter'); }
 await p.getByText('6 marcadas').waitFor();
@@ -107,16 +100,14 @@ await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); awai
 await p.getByRole('button', { name: 'Sí, guardar otra' }).click(); await p.getByText('Ingresa el RUT para comenzar').waitFor(); await p.getByText('guardada como resuelta').waitFor(); paso('historial, contacto, aviso de duplicado y de cambios sin guardar');
 
 // Se corta la red al guardar: no se pierde ni se duplica
-if (real) {
-  await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('2 atenciones anteriores').waitFor();
-  await chip(p, 'Canal', 'Correo').check(); await p.getByLabel('Vías de Admisión Especial', { exact: true }).check(); await chip(p, '¿Postula a admisión especial USM?', 'No').check(); await chip(p, '¿Se derivó el caso?', 'No').check();
-  let cortes = 0; await p.route('**/rpc/guardar_atencion', async (r) => { if (r.request().method() === 'POST' && JSON.parse(r.request().postData()).p_confirmar_duplicado && !cortes++) { await r.fetch(); await r.abort(); } else await r.continue(); });
-  await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); await p.getByRole('button', { name: 'Sí, guardar otra' }).click();
-  await p.getByText('No hay conexión con el servidor').waitFor(); await p.unroute('**/rpc/guardar_atencion');
-  fallas.length = 0;
-  await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); await p.getByText('Ingresa el RUT para comenzar').waitFor(); await p.getByText('guardada como resuelta').waitFor();
-  await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('3 atenciones anteriores').waitFor(); await p.getByRole('button', { name: 'Nueva atención', exact: true }).click(); paso('corte de red al guardar: reintenta sin duplicar');
-}
+await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('2 atenciones anteriores').waitFor();
+await chip(p, 'Canal', 'Correo').check(); await p.getByLabel('Vías de Admisión Especial', { exact: true }).check(); await chip(p, '¿Postula a admisión especial USM?', 'No').check(); await chip(p, '¿Se derivó el caso?', 'No').check();
+let cortes = 0; await p.route('**/rpc/guardar_atencion', async (r) => { if (r.request().method() === 'POST' && JSON.parse(r.request().postData()).p_confirmar_duplicado && !cortes++) { await r.fetch(); await r.abort(); } else await r.continue(); });
+await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); await p.getByRole('button', { name: 'Sí, guardar otra' }).click();
+await p.getByText('No hay conexión con el servidor').waitFor(); await p.unroute('**/rpc/guardar_atencion');
+fallas.length = 0;
+await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); await p.getByText('Ingresa el RUT para comenzar').waitFor(); await p.getByText('guardada como resuelta').waitFor();
+await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('3 atenciones anteriores').waitFor(); await p.getByRole('button', { name: 'Nueva atención', exact: true }).click(); paso('corte de red al guardar: reintenta sin duplicar');
 
 await ir(p, 'Mis atenciones'); await p.getByRole('button', { name: /Abrir atención de Martina/ }).last().click();
 await p.getByRole('button', { name: 'Editar' }).click(); await p.getByRole('checkbox', { name: 'Resultados, Listas de Espera y Matrícula' }).check(); await p.getByRole('button', { name: 'Guardar cambios' }).click(); await p.getByText('Cambios guardados').waitFor();
@@ -127,12 +118,12 @@ await p.getByLabel('Nombre o documento').fill(doc); await p.getByText('1 caso', 
 await p.getByRole('button', { name: /Abrir atención de Martina/ }).click(); await foto(p, '10-receptor'); await p.getByRole('button', { name: 'Marcar como resuelta' }).click();
 await p.getByLabel('Cómo se resolvió').fill('Se contactó por correo'); await p.getByRole('button', { name: 'Marcar como resuelta' }).click(); await p.getByText('Caso marcado como resuelto').waitFor(); paso('receptor resuelve su caso'); await salir(p);
 
-await entrar(p, real ? ADMIN : 'coordinacion', real ? CLAVE : 'demo'); await p.getByText('Ingresa el RUT').waitFor();
-await ir(p, 'Todas las atenciones'); await p.getByLabel('Nombre o documento').fill(doc); await p.getByText(real ? '3 atenciones' : '2 atenciones', { exact: true }).waitFor(); await foto(p, '11-todas');
+await entrar(p, ADMIN, CLAVE); await p.getByText('Ingresa el RUT').waitFor();
+await ir(p, 'Todas las atenciones'); await p.getByLabel('Nombre o documento').fill(doc); await p.getByText('3 atenciones', { exact: true }).waitFor(); await foto(p, '11-todas');
 const baja = async (b) => { const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: b }).click()]); return d; };
 const csv = readFileSync(await (await baja('Exportar a CSV')).path(), 'utf8');
 assert.ok(csv.startsWith('\ufeff"Fecha y hora"')); assert.ok(csv.includes(`"'=2+2 Se explicó`)); assert.ok(csv.includes('"Ingeniería Civil Telemática (San Joaquín); Ingeniería Civil Plan Común (San Joaquín); Ingeniería Civil Informática (Casa Central Valparaíso)"'));
-assert.equal(csv.split('\r\n').length, real ? 4 : 3);
+assert.equal(csv.split('\r\n').length, 4);
 const x = await baja('Exportar a Excel'); assert.match(x.suggestedFilename(), /^atenciones_.*\.xlsx$/); if (FOTOS) await x.saveAs(`${FOTOS}/exportado.xlsx`);
 paso('exporta a CSV y Excel con filtros');
 await p.getByRole('button', { name: /Abrir atención de Martina/ }).first().click(); await p.getByRole('button', { name: 'Anular' }).click();
@@ -150,8 +141,8 @@ await p.getByLabel('Usuario').fill(recep.u); await p.getByLabel('Contraseña').f
 
 // Tablet y teléfono: sin desborde horizontal
 for (const [n, t] of [['tablet', { width: 820, height: 1180 }], ['telefono', { width: 390, height: 844 }]]) {
-  await p.setViewportSize(t); await entrar(p, real ? ADMIN : 'coordinacion', real ? CLAVE : 'demo'); await p.getByText('Ingresa el RUT').waitFor();
-  await buscador.fill(rut(real ? semilla : 1000001)); await p.keyboard.press('Enter'); await p.getByRole('group', { name: 'Canal' }).waitFor(); await foto(p, `16-${n}`, { fullPage: true });
+  await p.setViewportSize(t); await entrar(p, ADMIN, CLAVE); await p.getByText('Ingresa el RUT').waitFor();
+  await buscador.fill(rut(semilla)); await p.keyboard.press('Enter'); await p.getByRole('group', { name: 'Canal' }).waitFor(); await foto(p, `16-${n}`, { fullPage: true });
   for (const s of ['', 'Todas las atenciones', 'Reportes', 'Administración']) { if (s) await ir(p, s); await p.waitForTimeout(400); const d = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(d <= 0, `${n} ${s}: se desborda ${d}px`); }
   await salir(p);
 }

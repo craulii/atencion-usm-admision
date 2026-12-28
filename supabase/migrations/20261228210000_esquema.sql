@@ -1,5 +1,6 @@
 -- Centro de Atención Admisión USM: esquema completo.
--- Pegar entero en Supabase > SQL Editor > Run. Después correr 02_catalogos.sql.
+-- Supabase aplica los archivos de esta carpeta, en orden, con cada push a main.
+-- No edites uno ya aplicado: crea otro con fecha posterior.
 --
 -- Idea general: las tablas quedan cerradas (RLS sin políticas) y el navegador
 -- solo puede llamar a las funciones de la sección "API". Ahí viven los permisos

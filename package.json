@@ -5,9 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "demo": "vite --mode demo",
     "build": "vite build",
-    "build:demo": "vite build --mode demo",
     "preview": "vite preview",
     "test": "node --test tests/reglas.test.mjs tests/validacion.test.mjs",
     "e2e": "node tests/e2e.mjs",

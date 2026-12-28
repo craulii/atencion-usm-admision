@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { rpc } from '#driver';
+import { rpc } from '../lib/conexion';
 import { Error, useAccion } from './ui';
 import { fechaHora } from '../lib/formato';
 

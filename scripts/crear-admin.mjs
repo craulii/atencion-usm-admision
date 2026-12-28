@@ -3,11 +3,12 @@
 // Lee .env.local. Muestra una sola vez la contraseña generada.
 import { createClient } from '@supabase/supabase-js';
 import { randomBytes } from 'node:crypto';
+import { leerEntorno } from '../src/lib/entorno.js';
 import { aCorreo, usuarioValido } from '../src/lib/usuario.js';
 
 try { process.loadEnvFile('.env.local'); } catch { /* también sirven variables ya exportadas */ }
 const [usuario, nombre] = process.argv.slice(2);
-const { VITE_SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: servicio } = process.env;
+const { url, secreta: servicio } = leerEntorno(process.env);
 if (!usuarioValido(usuario || '') || !nombre) { console.error('Uso: npm run crear-admin -- usuario "Nombre Apellido"'); process.exit(1); }
 if (!url || !servicio) { console.error('Faltan VITE_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en .env.local'); process.exit(1); }
 

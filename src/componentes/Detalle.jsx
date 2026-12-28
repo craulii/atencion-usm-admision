@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { rpc } from '#driver';
+import { rpc } from '../lib/conexion';
 import { Campo, DatosAtencion, Error, Estado, Ventana, useAccion, useSesion } from './ui';
 import FormAtencion, { formDesde, revisar } from './FormAtencion';
 import Cambios from './Cambios';

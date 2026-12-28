@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import * as driver from '#driver';
+import * as conexion from './lib/conexion';
 import { Campo, Contexto, Error, Ventana, useAccion } from './componentes/ui';
 import { CLAVE_MIN } from './lib/usuario';
 import Atencion from './pantallas/Atencion';
@@ -20,7 +20,7 @@ const logo = `${import.meta.env.BASE_URL}usm-blanco.png`;
 function Ingreso({ onEntrar, mensaje }) {
   const [usuario, setUsuario] = useState(''); const [clave, setClave] = useState('');
   const { ocupado, error, ejecutar } = useAccion();
-  const entrar = (u, c) => ejecutar(async () => { await driver.entrar(u, c); await onEntrar(); });
+  const entrar = (u, c) => ejecutar(async () => { await conexion.entrar(u, c); await onEntrar(); });
   return (
     <div className="ingreso">
       <div className="lado"><img src={logo} alt="Universidad Técnica Federico Santa María" /></div>
@@ -31,13 +31,7 @@ function Ingreso({ onEntrar, mensaje }) {
         <Campo titulo="Contraseña"><input required type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} /></Campo>
         <Error>{error}</Error>
         <button className="btn primario" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
-        {driver.esDemo ? (
-          <div className="aviso ambar pila junta">
-            <p className="chico"><b>Demo con datos inventados</b> que se borran al recargar. Entra con un clic, o escribe el usuario con la contraseña <b>demo</b>.</p>
-            <ul className="pruebas">{driver.usuariosPrueba.map((u) => (
-              <li key={u.usuario}><button type="button" className="btn mini" disabled={ocupado} onClick={() => entrar(u.usuario, u.clave)}>{u.usuario}</button><span className="chico"><b>{u.rol}</b>, {u.detalle}</span></li>))}</ul>
-          </div>)
-          : <p className="suave chico">¿Olvidaste tu contraseña? Pide una nueva a Coordinación.</p>}
+        <p className="suave chico">¿Olvidaste tu contraseña? Pide una nueva a Coordinación.</p>
       </form>
     </div>
   );
@@ -48,7 +42,7 @@ function MiClave({ onCerrar, avisar }) {
   const { ocupado, error, setError, ejecutar } = useAccion();
   return (
     <Ventana chica titulo="Cambiar mi contraseña" onCerrar={onCerrar}>
-      <form className="pila" onSubmit={(e) => { e.preventDefault(); if (clave !== otra) { setError('Las contraseñas no coinciden.'); return; } ejecutar(async () => { await driver.cambiarMiClave(clave); avisar('Contraseña cambiada'); onCerrar(); }); }}>
+      <form className="pila" onSubmit={(e) => { e.preventDefault(); if (clave !== otra) { setError('Las contraseñas no coinciden.'); return; } ejecutar(async () => { await conexion.cambiarMiClave(clave); avisar('Contraseña cambiada'); onCerrar(); }); }}>
         <Campo titulo="Contraseña nueva" ayuda={`Al menos ${CLAVE_MIN} caracteres.`}><input autoFocus required minLength={CLAVE_MIN} type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} /></Campo>
         <Campo titulo="Repítela"><input required type="password" autoComplete="new-password" value={otra} onChange={(e) => setOtra(e.target.value)} /></Campo>
         <Error>{error}</Error><div><button className="btn primario" disabled={ocupado}>Cambiar contraseña</button></div>
@@ -83,16 +77,16 @@ export default function App() {
   const sucio = useRef(false); const cuenta = useRef();
   const setSucio = useCallback((v) => { sucio.current = v; }, []);
 
-  const recargar = async () => setSesion(await driver.rpc('sesion'));
+  const recargar = async () => setSesion(await conexion.rpc('sesion'));
   const avisar = (texto) => setBrindis({ texto, t: Date.now() });
-  async function salir(motivo = '') { sucio.current = false; await driver.salir(); setMensaje(motivo); setMenu(false); setSesion(null); setPendiente(null); setPantalla(''); history.replaceState(null, '', location.pathname); }
+  async function salir(motivo = '') { sucio.current = false; await conexion.salir(); setMensaje(motivo); setMenu(false); setSesion(null); setPendiente(null); setPantalla(''); history.replaceState(null, '', location.pathname); }
   async function abrir() {
-    try { await recargar(); setMensaje(''); } catch (e) { await driver.salir(); throw e; }
+    try { await recargar(); setMensaje(''); } catch (e) { await conexion.salir(); throw e; }
   }
 
   useEffect(() => {
-    if (!driver.configurado) return undefined;
-    driver.haySesion().then((hay) => (hay ? recargar() : setSesion(null))).catch((e) => { setMensaje(e.message); setSesion(null); });
+    if (!conexion.configurado) return undefined;
+    conexion.haySesion().then((hay) => (hay ? recargar() : setSesion(null))).catch((e) => { setMensaje(e.message); setSesion(null); });
     const antes = (e) => { if (sucio.current) e.preventDefault(); };
     const fuera = (e) => { if (!cuenta.current?.contains(e.target)) setMenu(false); };
     window.addEventListener('beforeunload', antes); window.addEventListener('pointerdown', fuera);
@@ -100,7 +94,7 @@ export default function App() {
   }, []);
   useEffect(() => { if (!brindis) return undefined; const t = setTimeout(() => setBrindis(null), 5000); return () => clearTimeout(t); }, [brindis]);
 
-  if (!driver.configurado) return <main><div className="aviso rojo"><h2>Falta conectar la base de datos</h2><p>Define VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY (ver README) y vuelve a publicar.</p></div></main>;
+  if (!conexion.configurado) return <main><div className="aviso rojo"><h2>Falta conectar la base de datos</h2><p>Conecta Supabase con Vercel (ver README) y vuelve a publicar.</p></div></main>;
   if (sesion === undefined) return <p className="vacio" role="status">Cargando…</p>;
   if (!sesion) return <Ingreso onEntrar={abrir} mensaje={mensaje} />;
 
@@ -111,7 +105,6 @@ export default function App() {
 
   return (
     <Contexto.Provider value={{ usuario, catalogo, config, recargar, avisar, setSucio }}>
-      {driver.esDemo && <div className="demo">Demo con datos inventados. No ingreses datos reales.</div>}
       <header className="barra">
         <img src={logo} alt="Universidad Técnica Federico Santa María" />
         <nav aria-label="Principal">{permitidas.map((k) => <button key={k} aria-current={k === actual ? 'page' : undefined} onClick={() => ir(k)}>{PANTALLAS[k][0]}</button>)}</nav>

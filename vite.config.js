@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import { fileURLToPath } from 'node:url';
+import { leerEntorno } from './src/lib/entorno.js';
 
 // En local no existe el servidor de Vercel: esto atiende /api/usuarios con el mismo código.
 const apiLocal = {
@@ -18,12 +18,12 @@ const apiLocal = {
 
 export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), ['VITE_', 'SUPABASE_']));
-  const driver = mode === 'demo' ? './src/lib/driver-demo.js' : './src/lib/driver-supabase.js';
+  const { url, publica } = leerEntorno(process.env);
   return {
     base: './',
     plugins: [react(), apiLocal],
-    resolve: { alias: { '#driver': fileURLToPath(new URL(driver, import.meta.url)) } },
-    optimizeDeps: { exclude: ['@electric-sql/pglite'] },
-    build: { target: 'es2022', outDir: mode === 'demo' ? 'dist-demo' : 'dist' },
+    // Al navegador solo llegan la dirección y la llave pública.
+    define: { __SUPABASE_URL__: JSON.stringify(url), __SUPABASE_LLAVE__: JSON.stringify(publica) },
+    build: { target: 'es2022' },
   };
 });

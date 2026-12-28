@@ -1,4 +1,4 @@
--- Listas iniciales. Correr después de 01_esquema.sql. Todo se edita después en Administración.
+-- Listas iniciales. Todo se edita después en Administración.
 -- Carreras: tabla de vacantes DEMRE 2027 en usm.cl/admision/admision-centralizada-paes
 --   y técnicas en usm.cl/admision/admision-ingreso-directo (revisado el 28-12-2026).
 -- Vías: usm.cl/admision/admision-especial.

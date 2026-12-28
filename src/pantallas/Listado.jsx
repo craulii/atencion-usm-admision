@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { rpc } from '#driver';
+import { rpc } from '../lib/conexion';
 import { Campo, Error, Espera, Estado, Lista, useAccion, useSesion } from '../componentes/ui';
 import Detalle from '../componentes/Detalle';
 import { mostrarDocumento } from '../lib/documento';

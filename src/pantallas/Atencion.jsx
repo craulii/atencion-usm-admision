@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { rpc } from '#driver';
+import { rpc } from '../lib/conexion';
 import { Campo, DatosAtencion, Error, Estado, Ventana, useAccion, useSesion } from '../componentes/ui';
 import FormAtencion, { formVacio, revisar } from '../componentes/FormAtencion';
 import { normalizarRut, mostrarDocumento, correoValido, ordenarTelefono } from '../lib/documento';

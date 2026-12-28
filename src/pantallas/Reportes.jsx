@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { rpc } from '#driver';
+import { rpc } from '../lib/conexion';
 import { Campo, Error, useAccion } from '../componentes/ui';
 import { diaChile } from '../lib/formato';
 

@@ -2,11 +2,9 @@
 import { createClient } from '@supabase/supabase-js';
 import { aCorreo } from './usuario';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const llave = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const url = __SUPABASE_URL__;
+const llave = __SUPABASE_LLAVE__;
 export const configurado = Boolean(url && llave);
-export const esDemo = false;
-export const usuariosPrueba = [];
 
 // sessionStorage: al cerrar la pestaña se cierra la sesión (equipos compartidos).
 const sb = configurado && createClient(url, llave, { auth: { storage: window.sessionStorage } });
