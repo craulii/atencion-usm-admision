@@ -4,6 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import base from '../../tests/base-local.sql?raw';
 import esquema from '../../supabase/migrations/20261228210000_esquema.sql?raw';
 import catalogos from '../../supabase/migrations/20261228210100_catalogos.sql?raw';
+import cambioClave from '../../supabase/migrations/20261228220000_cambio_de_clave.sql?raw';
 import { diaChile } from './formato';
 
 export const configurado = true;
@@ -57,7 +58,7 @@ export const usuariosPrueba = [
 
 async function preparar() {
   const db = await abrir();
-  await db.exec(base); await db.exec(esquema); await db.exec(catalogos);
+  await db.exec(base); await db.exec(esquema); await db.exec(catalogos); await db.exec(cambioClave);
   await db.exec("insert into public.catalogo (tipo, nombre, orden) values ('destino', 'Equipo de Admisión (ejemplo)', 2)");
   const ids = {};
   for (const [usuario, nombre, rol, unidad = null, activo = true] of USUARIOS) {
