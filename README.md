@@ -9,6 +9,8 @@ Registro de atenciones a postulantes: ficha por RUT, temáticas, carreras, admis
 | `main` | Versión final | Vercel (la página) y Supabase (las tablas), con cada push |
 | `demo` | La misma app con datos inventados, sin servidor | GitHub Pages: https://craulii.github.io/atencion-usm-admision/ |
 
+El estado de cada despliegue se ve junto al commit en GitHub.
+
 Para llevar cambios de `main` a la demo: `git checkout demo && git merge main && git push`.
 
 ## Cómo está conectado
