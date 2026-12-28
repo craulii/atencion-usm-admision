@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { rpc } from '../lib/conexion';
 import { Campo, Error, useAccion } from '../componentes/ui';
 import { diaChile } from '../lib/formato';
+import { descargarReporte } from '../lib/exportar';
 
 const n = (x) => x.toLocaleString('es-CL');
 
@@ -67,8 +68,9 @@ export default function Reportes() {
         <Campo titulo="Desde"><input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></Campo>
         <Campo titulo="Hasta"><input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></Campo>
         <button className="btn primario" disabled={ocupado}>Actualizar</button>
-        <p className="suave chico">Para bajar los datos, usa Exportar en Todas las atenciones.</p>
+        {r && <button type="button" className="btn" disabled={ocupado} onClick={() => ejecutar(() => descargarReporte(r))}>Descargar reporte en Excel</button>}
       </form>
+      <p className="suave chico">El reporte trae los totales. Para el detalle de cada atención, usa Exportar en Todas las atenciones.</p>
       <Error>{error}</Error>
       {r && <>
         <div className="cifras">

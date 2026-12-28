@@ -78,14 +78,15 @@ function CrearVarios({ existentes, onCerrar, onListo }) {
   const [texto, setTexto] = useState('');
   const [avance, setAvance] = useState(null); // { hechas, total }
   const [fin, setFin] = useState(null); // { cuentas, fallas }
-  const gente = leerEquipo(texto, existentes);
+  const { catalogo } = useSesion();
+  const gente = leerEquipo(texto, existentes, catalogo.filter((c) => c.tipo === 'destino' && c.activo));
   const malas = gente.filter((g) => g.error).length;
   async function crear() {
     const cuentas = []; const fallas = [];
     for (const g of gente) {
       setAvance({ hechas: cuentas.length + fallas.length, total: gente.length });
       const clave = claveAleatoria();
-      try { await crearUsuario({ nombre: g.nombre, usuario: g.usuario, rol: 'promotor', destino_id: null }, clave); cuentas.push({ ...g, clave }); }
+      try { await crearUsuario({ nombre: g.nombre, usuario: g.usuario, rol: g.rol, destino_id: g.destino_id }, clave); cuentas.push({ ...g, clave }); }
       catch (e) { fallas.push({ ...g, error: e.message }); }
     }
     setFin({ cuentas, fallas }); setAvance(null); onListo();
@@ -104,12 +105,12 @@ function CrearVarios({ existentes, onCerrar, onListo }) {
     );
   }
   return (
-    <Ventana titulo="Crear varios promotores" onCerrar={cerrar}>
+    <Ventana titulo="Crear varias cuentas" onCerrar={cerrar}>
       <div className="pila">
-        <Campo titulo="Un nombre completo por línea" ayuda="Puedes copiar la columna desde Excel. El usuario se propone solo; para elegir otro, escribe: Nombre Apellido; usuario">
+        <Campo titulo="Un nombre completo por línea" ayuda="Puedes copiar la columna desde Excel. Quedan como promotores y el usuario se propone solo. Para cambiarlo, escribe: Nombre Apellido; usuario; rol (promotor, coordinación o receptor)">
           <textarea autoFocus rows={7} disabled={Boolean(avance)} value={texto} onChange={(e) => setTexto(e.target.value)} />
         </Campo>
-        {gente.length > 0 && <div className="tabla" style={{ maxHeight: 280, overflowY: 'auto' }}><table><thead><tr><th>Nombre</th><th>Usuario</th></tr></thead><tbody>{gente.map((g, i) => <tr key={i}><td>{g.nombre}</td><td>{g.usuario} {g.error && <span className="error">{g.error}</span>}</td></tr>)}</tbody></table></div>}
+        {gente.length > 0 && <div className="tabla" style={{ maxHeight: 280, overflowY: 'auto' }}><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th></tr></thead><tbody>{gente.map((g, i) => <tr key={i}><td>{g.nombre}</td><td>{g.usuario} {g.error && <span className="error">{g.error}</span>}</td><td>{ROLES[g.rol]}</td></tr>)}</tbody></table></div>}
         <div className="fila"><button className="btn primario" disabled={!gente.length || malas > 0 || Boolean(avance)} onClick={crear}>{avance ? `Creando ${avance.hechas + 1} de ${avance.total}…` : gente.length ? `Crear ${plural(gente.length, 'cuenta', 'cuentas')}` : 'Crear cuentas'}</button>{malas > 0 && <Error>Corrige los usuarios marcados.</Error>}</div>
       </div>
     </Ventana>
@@ -138,7 +139,7 @@ function Usuarios() {
   const nuevaClave = () => ejecutar(async () => { const clave = claveAleatoria(); await cambiarClave(u.id, clave); setU(null); setEntrega({ usuario: u.usuario, clave }); });
   return (
     <div className="pila">
-      <div className="fila"><button className="btn primario" onClick={() => { setError(''); setU({ usuario: '', nombre: '', rol: 'promotor', destino_id: null, activo: true }); }}>Crear usuario</button><button className="btn" onClick={() => setVarios(true)}>Crear varios promotores</button></div>
+      <div className="fila"><button className="btn primario" onClick={() => { setError(''); setU({ usuario: '', nombre: '', rol: 'promotor', destino_id: null, activo: true }); }}>Crear usuario</button><button className="btn" onClick={() => setVarios(true)}>Crear varias cuentas</button></div>
       {varios && <CrearVarios existentes={filas.map((x) => x.usuario)} onCerrar={() => setVarios(false)} onListo={cargar} />}
       {!u && <Error>{error}</Error>}
       <div className="tabla"><table>

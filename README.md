@@ -41,7 +41,7 @@ Copia `.env.example` a `.env.local` con las llaves de una base **de pruebas** y 
 Todo esto lo hace Coordinación en **Administración**:
 
 - **Listas**: agregar, editar, ordenar, desactivar o pegar una lista completa desde Excel. Lo desactivado se sigue viendo en las atenciones antiguas.
-- **Usuarios**: crear uno o pegar la lista del equipo completo, dar de baja, cambiar rol y generar contraseña nueva. Cada cuenta parte con una contraseña única que hay que cambiar en el primer ingreso.
+- **Usuarios**: crear uno o pegar una lista (nombre; usuario; rol), dar de baja, cambiar rol y generar contraseña nueva. Cada cuenta parte con una contraseña única que hay que cambiar en el primer ingreso.
 - **Ajustes**: minutos del aviso de duplicado, cierre por inactividad, máximo de carreras y aviso de privacidad.
 - **Registro de cambios**: últimas 200 acciones. El detalle de una atención muestra su historial completo.
 

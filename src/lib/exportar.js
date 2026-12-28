@@ -51,6 +51,28 @@ export async function descargarCuentas(cuentas) {
   bajar(await escribir(cuentas, { columns: [col('Nombre', 'nombre', 36), col('Usuario', 'usuario', 26), col('Contraseña', 'clave', 18)], sheet: 'Cuentas' }).toBlob(), 'cuentas_centro_de_atencion.xlsx');
 }
 
+// Resumen del reporte: una hoja por indicador, con las mismas cifras de la pantalla.
+export async function descargarReporte(r) {
+  const { default: escribir } = await import('write-excel-file/universal-single-thread');
+  const encabezado = (value) => ({ value, fontWeight: 'bold', backgroundColor: '#005E91', textColor: '#FFFFFF' });
+  const hoja = (sheet, titulos, filas) => ({
+    sheet, stickyRowsCount: 1, data: [titulos.map(encabezado), ...filas], columns: titulos.map((_, i) => ({ width: i ? 16 : 58 })),
+  });
+  const s = (serie) => (r.series[serie] || []).map((f) => [f.nombre, f.n]);
+  bajar(await escribir([
+    hoja('Resumen', ['Indicador', 'Total'], [['Desde', r.desde], ['Hasta', r.hasta], ['Atenciones', r.atenciones], ['Personas únicas', r.personas],
+      ['Casos derivados', r.derivadas], ['Casos pendientes', r.pendientes], ['Personas a admisión especial', r.especial]]),
+    hoja('Por día', ['Día', 'Atenciones'], s('dia')),
+    hoja('Por hora', ['Hora del día', 'Atenciones'], s('hora').map(([h, n]) => [`${h}:00 a ${h}:59`, n])),
+    hoja('Temáticas', ['Temática', 'Atenciones'], s('tematica')),
+    hoja('Carreras', ['Carrera', 'Menciones'], s('carrera')),
+    hoja('Campus y sedes', ['Campus o sede', 'Menciones'], s('sede')),
+    hoja('Admisión especial', ['Vía', 'Personas únicas'], s('via')),
+    hoja('Promotores', ['Promotor/a', 'Atenciones'], s('promotor')),
+    hoja('Derivaciones', ['Destino', 'Derivadas', 'Pendientes'], (r.series.destino || []).map((f) => [f.nombre, f.n, f.pendientes])),
+  ]).toBlob(), `reporte_${r.desde}_a_${r.hasta}.xlsx`);
+}
+
 export async function descargar(filas, formato, nombre) {
   const blob = formato === 'csv' ? new Blob([aCsv(filas)], { type: 'text/csv;charset=utf-8' }) : await aExcel(filas);
   bajar(blob, `${nombre}.${formato}`);

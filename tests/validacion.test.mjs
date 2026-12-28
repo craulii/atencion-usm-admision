@@ -23,3 +23,7 @@ test('propone usuarios sin repetir', () => {
     ['ana.perez', 'ana.perez2', 'juan.nunez', 'luz.delacruz', 'eva.sanmartin', 'leo.diaz']);
   assert.deepEqual(u('Ana Pérez Soto; anita\nOtra Persona; anita\nX Y; ñ', ['ana.perez']), ['anita', 'anita!', 'ñ!']);
 });
+test('roles al crear varias cuentas', () => {
+  const u = leerEquipo('Eva Soto; eva; Coordinación\nLía Paz; lia; receptor\nLeo Vera; leo; receptor\nIan Mora; ian; jefe', [], [{ id: 7, nombre: 'Lia Paz' }]);
+  assert.deepEqual(u.map((x) => [x.rol, x.destino_id, x.error]), [['coordinacion', null, ''], ['receptor', 7, ''], ['receptor', null, 'No hay un destino con ese nombre'], [undefined, null, 'Rol no válido']]);
+});
