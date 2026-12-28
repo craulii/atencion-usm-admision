@@ -20,13 +20,20 @@ export function proponerUsuario(nombre, ocupados) {
   return u;
 }
 
-// Una persona por línea: "Nombre completo" o "Nombre completo; usuario".
-export function leerEquipo(texto, existentes) {
+const ROLES = { '': 'promotor', promotor: 'promotor', promotora: 'promotor', coordinacion: 'coordinacion', receptor: 'receptor', receptora: 'receptor' };
+const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// Una persona por línea: "Nombre completo", y opcionales "; usuario; rol".
+// Un receptor queda asociado al destino de derivación que tenga su mismo nombre.
+export function leerEquipo(texto, existentes, destinos = []) {
   const ocupados = new Set(existentes);
-  return texto.split('\n').map((l) => l.split(/\t|;/).map((x) => x.trim().replace(/\s+/g, ' '))).filter(([n]) => n).map(([nombre, propio]) => {
+  return texto.split('\n').map((l) => l.split(/\t|;/).map((x) => x.trim().replace(/\s+/g, ' '))).filter(([n]) => n).map(([nombre, propio, textoRol = '']) => {
     const usuario = propio ? propio.toLowerCase() : proponerUsuario(nombre, ocupados);
-    const error = !usuarioValido(usuario) ? 'Usuario no válido' : ocupados.has(usuario) ? 'Usuario repetido' : '';
+    const rol = ROLES[simple(textoRol)];
+    const destino = rol === 'receptor' ? destinos.find((d) => simple(d.nombre) === simple(nombre)) : null;
+    const error = !usuarioValido(usuario) ? 'Usuario no válido' : ocupados.has(usuario) ? 'Usuario repetido'
+      : !rol ? 'Rol no válido' : rol === 'receptor' && !destino ? 'No hay un destino con ese nombre' : '';
     ocupados.add(usuario);
-    return { nombre, usuario, error };
+    return { nombre, usuario, rol, destino_id: destino?.id ?? null, error };
   });
 }

@@ -63,11 +63,11 @@ const promo = { u: `promo${suf}`, c: await crear('Petra Prueba', `promo${suf}`, 
 const recep = { u: `recep${suf}`, c: await crear('Rita Receptora', `recep${suf}`, 'receptor', 'Asistente social') };
 await foto(p, '09-usuarios'); paso('Coordinación crea promotor y receptor');
 
-await p.getByRole('button', { name: 'Crear varios promotores' }).click();
-await p.getByLabel('Un nombre completo por línea').fill(Array.from({ length: 26 }, (_, i) => `Persona${'abcdefghijklmnopqrstuvwxyz'[i]} Equipo${suf} Prueba; eq${suf}${i}`).join('\n')); await foto(p, '09-varios');
+await p.getByRole('button', { name: 'Crear varias cuentas' }).click();
+await p.getByLabel('Un nombre completo por línea').fill(Array.from({ length: 26 }, (_, i) => `Persona${'abcdefghijklmnopqrstuvwxyz'[i]} Equipo${suf} Prueba; eq${suf}${i}${i === 0 ? '; coordinación' : ''}`).join('\n')); await foto(p, '09-varios');
 await p.getByRole('button', { name: 'Crear 26 cuentas' }).click(); await p.getByText('26 cuentas creadas').waitFor();
 const [cuentas] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Descargar usuarios' }).click()]); assert.equal(cuentas.suggestedFilename(), 'cuentas_centro_de_atencion.xlsx');
-await p.getByRole('button', { name: 'Cerrar', exact: true }).click(); assert.equal(await p.getByRole('cell', { name: new RegExp(`^eq${suf}`) }).count(), 26); paso('crea 26 promotores de una vez');
+await p.getByRole('button', { name: 'Cerrar', exact: true }).click(); assert.equal(await p.getByRole('cell', { name: new RegExp(`^eq${suf}`) }).count(), 26); await p.getByRole('row', { name: new RegExp(`eq${suf}0 Coordinación`) }).waitFor(); paso('crea 26 promotores de una vez');
 
 // Catálogo: pegar lista
 await p.getByRole('button', { name: 'Listas' }).click(); await p.getByRole('button', { name: 'Pegar una lista' }).click();
@@ -145,6 +145,7 @@ await p.getByLabel('Motivo de la anulación').fill('Prueba'); await p.getByRole(
 await p.getByRole('button', { name: /Abrir atención de Martina/ }).last().click(); await p.getByRole('button', { name: 'Ver cambios' }).click(); await p.getByText('Resolvió un caso').waitFor(); await p.getByText('Editó una atención').first().waitFor(); await foto(p, '12-cambios'); await p.getByRole('button', { name: 'Cerrar', exact: true }).click(); paso('anula con motivo y muestra el historial de cambios');
 await ir(p, 'Casos pendientes'); await p.getByRole('heading', { name: 'Casos pendientes' }).waitFor(); await p.waitForTimeout(500); await foto(p, '13-pendientes');
 await ir(p, 'Reportes'); await p.getByText('Temáticas más consultadas').waitFor(); await foto(p, '14-reportes', { fullPage: true });
+const rep = await baja('Descargar reporte en Excel'); assert.match(rep.suggestedFilename(), /^reporte_.*\.xlsx$/); if (FOTOS) await rep.saveAs(`${FOTOS}/reporte.xlsx`); paso('descarga el reporte en Excel');
 await ir(p, 'Administración'); await p.getByRole('button', { name: 'Ajustes' }).click(); await p.getByRole('button', { name: 'Guardar ajustes' }).click(); await p.getByText('Ajustes guardados').waitFor(); await p.getByRole('button', { name: 'Registro de cambios' }).click(); await p.getByText('Exportó datos').first().waitFor(); await foto(p, '15-registro');
 
 // Baja de un usuario: pierde el acceso
