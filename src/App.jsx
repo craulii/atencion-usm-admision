@@ -20,17 +20,23 @@ const logo = `${import.meta.env.BASE_URL}usm-blanco.png`;
 function Ingreso({ onEntrar, mensaje }) {
   const [usuario, setUsuario] = useState(''); const [clave, setClave] = useState('');
   const { ocupado, error, ejecutar } = useAccion();
+  const entrar = (u, c) => ejecutar(async () => { await driver.entrar(u, c); await onEntrar(); });
   return (
     <div className="ingreso">
       <div className="lado"><img src={logo} alt="Universidad Técnica Federico Santa María" /></div>
-      <form className="pila" onSubmit={(e) => { e.preventDefault(); ejecutar(async () => { await driver.entrar(usuario, clave); await onEntrar(); }); }}>
+      <form className="pila" onSubmit={(e) => { e.preventDefault(); entrar(usuario, clave); }}>
         <div><h1>Centro de Atención</h1><p className="suave" style={{ paddingLeft: '1rem' }}>Admisión 2027</p></div>
         {mensaje && <p className="aviso" role="status">{mensaje}</p>}
         <Campo titulo="Usuario"><input required autoFocus autoComplete="username" autoCapitalize="none" value={usuario} onChange={(e) => setUsuario(e.target.value)} /></Campo>
         <Campo titulo="Contraseña"><input required type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} /></Campo>
         <Error>{error}</Error>
         <button className="btn primario" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
-        {driver.esDemo ? <p className="aviso ambar chico">Demo con datos inventados que se borran al recargar. Usuarios: <b>promotor</b>, <b>coordinacion</b> y <b>finanzas</b>. Contraseña de todos: <b>demo</b></p>
+        {driver.esDemo ? (
+          <div className="aviso ambar pila junta">
+            <p className="chico"><b>Demo con datos inventados</b> que se borran al recargar. Entra con un clic, o escribe el usuario con la contraseña <b>demo</b>.</p>
+            <ul className="pruebas">{driver.usuariosPrueba.map((u) => (
+              <li key={u.usuario}><button type="button" className="btn mini" disabled={ocupado} onClick={() => entrar(u.usuario, u.clave)}>{u.usuario}</button><span className="chico"><b>{u.rol}</b>, {u.detalle}</span></li>))}</ul>
+          </div>)
           : <p className="suave chico">¿Olvidaste tu contraseña? Pide una nueva a Coordinación.</p>}
       </form>
     </div>

@@ -36,22 +36,34 @@ function llamar(db, uid, nombre, args = {}) {
   });
 }
 
+// Usuarios de prueba fijos, uno o más por rol. Existen solo en la demo.
+const CLAVE_PRUEBA = 'demo';
 const USUARIOS = [
-  ['coordinacion', 'Coordinación (demo)', 'coordinacion'],
-  ['promotor', 'Promotora (demo)', 'promotor'],
-  ['promotor2', 'Promotor 2 (demo)', 'promotor'],
-  ['finanzas', 'Finanzas (demo)', 'receptor'],
+  ['coordinacion', 'Carla Coordinación', 'coordinacion'],
+  ['promotor', 'Pablo Promotor', 'promotor'],
+  ['promotor2', 'Paula Promotora', 'promotor'],
+  ['finanzas', 'Fernanda Finanzas', 'receptor', 'Finanzas'],
+  ['bienestar', 'Bastián Bienestar', 'receptor', 'Bienestar'],
+  ['debaja', 'Débora De Baja', 'promotor', null, false],
 ];
+export const usuariosPrueba = [
+  ['coordinacion', 'Coordinación', 've y administra todo'],
+  ['promotor', 'Promotor', 'registra atenciones'],
+  ['promotor2', 'Otra promotora', 'para comparar entre promotores'],
+  ['finanzas', 'Receptora de Finanzas', 'resuelve casos derivados'],
+  ['bienestar', 'Receptor de Bienestar', 'resuelve casos derivados'],
+  ['debaja', 'Usuaria de baja', 'no puede entrar'],
+].map(([usuario, rol, detalle]) => ({ usuario, clave: CLAVE_PRUEBA, rol, detalle }));
 
 async function preparar() {
   const db = await abrir();
   await db.exec(base); await db.exec(esquema); await db.exec(catalogos);
   const ids = {};
-  for (const [usuario, nombre, rol] of USUARIOS) {
-    const { rows } = await db.query('insert into auth.users (email, clave) values ($1, $2) returning id', [usuario, 'demo']);
+  for (const [usuario, nombre, rol, unidad = null, activo = true] of USUARIOS) {
+    const { rows } = await db.query('insert into auth.users (email, clave) values ($1, $2) returning id', [usuario, CLAVE_PRUEBA]);
     ids[usuario] = rows[0].id;
-    await db.query(`insert into public.perfiles (id, usuario, nombre, rol, destino_id) values ($1, $2, $3, $4,
-      case when $4 = 'receptor' then (select id from public.catalogo where tipo = 'destino' and nombre = 'Finanzas') end)`, [rows[0].id, usuario, nombre, rol]);
+    await db.query(`insert into public.perfiles (id, usuario, nombre, rol, destino_id, activo) values ($1, $2, $3, $4,
+      (select id from public.catalogo where tipo = 'destino' and nombre = $5), $6)`, [rows[0].id, usuario, nombre, rol, unidad, activo]);
   }
   await sembrar(db, ids);
   return db;

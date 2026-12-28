@@ -6,6 +6,7 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const llave = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const configurado = Boolean(url && llave);
 export const esDemo = false;
+export const usuariosPrueba = [];
 
 // sessionStorage: al cerrar la pestaña se cierra la sesión (equipos compartidos).
 const sb = configurado && createClient(url, llave, { auth: { storage: window.sessionStorage } });

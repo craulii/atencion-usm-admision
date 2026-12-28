@@ -9,7 +9,7 @@ npm install
 npm run demo
 ```
 
-Usa datos inventados que se borran al recargar. Usuarios `promotor`, `coordinacion` y `finanzas`, contraseña `demo`. La demo corre el mismo SQL de producción dentro del navegador.
+Usa datos inventados que se borran al recargar. Usuarios de prueba, todos con contraseña `demo`: `coordinacion`, `promotor`, `promotor2`, `finanzas`, `bienestar` y `debaja` (sin acceso, para ver el bloqueo). Están fijos en `src/lib/driver-demo.js` y no existen en producción. La demo corre el mismo SQL de producción dentro del navegador.
 
 Cada push a `main` publica esta misma demo en GitHub Pages: https://craulii.github.io/atencion-usm-admision/. Pages solo sirve para mostrarla; el sistema real va en Vercel.
 

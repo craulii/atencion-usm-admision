@@ -31,6 +31,12 @@ const semilla = 2000000 + (Date.now() % 700000);
 
 const p = await pagina();
 await p.goto(base); await p.getByLabel('Usuario').waitFor(); await foto(p, '01-ingreso');
+if (!real) {
+  for (const [u, texto] of [['promotor', 'Ingresa el RUT para comenzar'], ['promotor2', 'Ingresa el RUT para comenzar'], ['finanzas', 'Casos derivados a Finanzas'], ['bienestar', 'Casos derivados a Bienestar'], ['coordinacion', 'Ingresa el RUT para comenzar']]) {
+    await p.getByRole('button', { name: u, exact: true }).click(); await p.getByText(texto).waitFor(); await salir(p);
+  }
+  await p.getByRole('button', { name: 'debaja', exact: true }).click(); await p.getByText('Tu usuario no tiene acceso').waitFor(); paso('usuarios de prueba de todos los roles');
+}
 await entrar(p, real ? ADMIN : 'coordinacion', 'mala'); await p.getByText('Usuario o contraseña incorrectos.').waitFor();
 await p.getByLabel('Contraseña').fill(real ? CLAVE : 'demo'); await p.getByRole('button', { name: 'Entrar' }).click();
 await p.getByText('Ingresa el RUT para comenzar').waitFor(); paso('ingreso correcto e incorrecto');
@@ -48,7 +54,7 @@ async function crear(nombre, usuario, rol, destino) {
   await p.getByRole('button', { name: 'Cerrar', exact: true }).click(); return clave;
 }
 await ir(p, 'Administración'); await foto(p, '08-listas'); await p.getByRole('button', { name: 'Usuarios' }).click();
-const promo = { u: `promo${suf}`, c: await crear('Paula Promotora', `promo${suf}`, 'promotor') };
+const promo = { u: `promo${suf}`, c: await crear('Petra Prueba', `promo${suf}`, 'promotor') };
 const recep = { u: `recep${suf}`, c: await crear('Rita Receptora', `recep${suf}`, 'receptor', 'Bienestar') };
 await foto(p, '09-usuarios'); paso('Coordinación crea promotor y receptor');
 

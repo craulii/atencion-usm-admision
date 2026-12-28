@@ -59,7 +59,9 @@ main { max-width: 1400px; margin: 0 auto; padding: 1.5rem; } main > .pila > h1 {
 /* Ingreso */
 .ingreso { min-height: 100%; display: grid; grid-template-columns: 1fr 1fr; }
 .ingreso .lado { background: var(--azul-osc); display: grid; place-items: center; padding: 2rem; border-right: 6px solid var(--oro); } .ingreso .lado img { width: min(60%, 340px); }
-.ingreso form { align-self: center; justify-self: center; width: min(100%, 380px); padding: 2rem 1.25rem; }
+.ingreso form { align-self: center; justify-self: center; width: min(100%, 440px); padding: 2rem 1.25rem; }
+
+.pruebas li { display: grid; grid-template-columns: 118px 1fr; gap: .7rem; align-items: center; padding: .25rem 0; }
 
 /* Atención */
 .buscador { background: var(--azul); color: #fff; }
