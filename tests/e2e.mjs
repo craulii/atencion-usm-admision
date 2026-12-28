@@ -32,7 +32,7 @@ const semilla = 2000000 + (Date.now() % 700000);
 const p = await pagina();
 await p.goto(base); await p.getByLabel('Usuario').waitFor(); await foto(p, '01-ingreso');
 if (!real) {
-  for (const [u, texto] of [['promotor', 'Ingresa el RUT para comenzar'], ['promotor2', 'Ingresa el RUT para comenzar'], ['finanzas', 'Casos derivados a Finanzas'], ['bienestar', 'Casos derivados a Bienestar'], ['coordinacion', 'Ingresa el RUT para comenzar']]) {
+  for (const [u, texto] of [['promotor', 'Ingresa el RUT para comenzar'], ['promotor2', 'Ingresa el RUT para comenzar'], ['asistente', 'Casos derivados a Asistente social'], ['admision', 'Casos derivados a Equipo de Admisión'], ['coordinacion', 'Ingresa el RUT para comenzar']]) {
     await p.getByRole('button', { name: u, exact: true }).click(); await p.getByText(texto).waitFor(); await salir(p);
   }
   await p.getByRole('button', { name: 'debaja', exact: true }).click(); await p.getByText('Tu usuario no tiene acceso').waitFor(); paso('usuarios de prueba de todos los roles');
@@ -55,8 +55,14 @@ async function crear(nombre, usuario, rol, destino) {
 }
 await ir(p, 'Administración'); await foto(p, '08-listas'); await p.getByRole('button', { name: 'Usuarios' }).click();
 const promo = { u: `promo${suf}`, c: await crear('Petra Prueba', `promo${suf}`, 'promotor') };
-const recep = { u: `recep${suf}`, c: await crear('Rita Receptora', `recep${suf}`, 'receptor', 'Bienestar') };
+const recep = { u: `recep${suf}`, c: await crear('Rita Receptora', `recep${suf}`, 'receptor', 'Asistente social') };
 await foto(p, '09-usuarios'); paso('Coordinación crea promotor y receptor');
+
+await p.getByRole('button', { name: 'Crear varios promotores' }).click();
+await p.getByLabel('Un nombre completo por línea').fill(Array.from({ length: 26 }, (_, i) => `Persona${'abcdefghijklmnopqrstuvwxyz'[i]} Equipo${suf} Prueba; eq${suf}${i}`).join('\n')); await foto(p, '09-varios');
+await p.getByRole('button', { name: 'Crear 26 cuentas' }).click(); await p.getByText('26 cuentas creadas').waitFor();
+const [cuentas] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Descargar usuarios' }).click()]); assert.equal(cuentas.suggestedFilename(), 'cuentas_centro_de_atencion.xlsx');
+await p.getByRole('button', { name: 'Cerrar', exact: true }).click(); assert.equal(await p.getByRole('cell', { name: new RegExp(`^eq${suf}`) }).count(), 26); paso('crea 26 promotores de una vez');
 
 // Catálogo: pegar lista
 await p.getByRole('button', { name: 'Listas' }).click(); await p.getByRole('button', { name: 'Pegar una lista' }).click();
@@ -78,23 +84,23 @@ await p.keyboard.type('martina@ejemplo.cl'); await p.keyboard.press('Tab'); awai
 assert.equal(await p.getByLabel('Teléfono o WhatsApp').inputValue(), '+56 9 8765 4321');
 await p.keyboard.press('Control+Enter'); await p.getByText('Falta completar 4 datos').waitFor(); await foto(p, '03-errores', { fullPage: true });
 await chip(p, 'Canal', 'Presencial').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Tab');
-for (const t of ['becas', 'gratuidad', 'matricula', 'aranceles', 'mallas', `pegado ${suf}`]) { await p.keyboard.type(t); await p.keyboard.press('Enter'); }
+for (const t of ['paes', 'mujeres', 'aranceles', 'mallas', 'campus', `pegado ${suf}`]) { await p.keyboard.type(t); await p.keyboard.press('Enter'); }
 await p.getByText('6 marcadas').waitFor();
 const carreras = p.getByLabel('Buscar carrera o sede');
 for (const t of ['telematica joaquin', 'informatica casa', 'plan comun joaquin']) { await carreras.fill(t); await p.keyboard.press('Enter'); }
 await p.getByRole('button', { name: 'Subir Ingeniería Civil Plan Común (San Joaquín)' }).click();
 await chip(p, '¿Postula a admisión especial USM?', 'Sí').check(); await p.getByLabel('Mujeres Líderes').check();
 await p.getByLabel('Qué se respondió').fill('=2+2 Se explicó el proceso; queda pendiente la beca');
-await chip(p, '¿Se derivó el caso?', 'Sí').check(); await p.getByLabel('Derivado a').selectOption({ label: 'Bienestar' }); await p.getByLabel('Motivo (opcional)').fill('Consulta por residencia');
+await chip(p, '¿Se derivó el caso?', 'Sí').check(); await p.getByLabel('Derivado a').selectOption({ label: 'Asistente social' }); await p.getByLabel('Motivo (opcional)').fill('Consulta por residencia');
 assert.equal(await p.locator('main .error').count(), 0); await foto(p, '04-formulario', { fullPage: true });
 await p.keyboard.press('Control+Enter'); await p.getByText('Atención de Martina Ejemplo Prueba guardada como derivada').waitFor();
 await p.waitForFunction(() => document.activeElement?.placeholder === '12.345.678-5'); assert.equal(await buscador.inputValue(), '');
 paso('registra una atención completa y queda listo para la siguiente');
 
 // Vuelve la misma persona: historial, aviso de pendiente y de duplicado
-await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('Caso derivado a Bienestar').waitFor(); await p.getByText('1 atención anterior').waitFor();
+await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('Caso derivado a Asistente social').waitFor(); await p.getByText('1 atención anterior').waitFor();
 await p.getByLabel('Correo (opcional)').fill('nuevo@ejemplo.cl'); await p.getByRole('button', { name: 'Guardar solo los datos de contacto' }).click(); await p.getByText('Datos de contacto actualizados').waitFor();
-await chip(p, 'Canal', 'WhatsApp').check(); await p.getByLabel('Vacantes', { exact: true }).check(); await chip(p, '¿Postula a admisión especial USM?', 'No').check(); await chip(p, '¿Se derivó el caso?', 'No').check();
+await chip(p, 'Canal', 'WhatsApp').check(); await p.getByLabel('Vías de Admisión Especial', { exact: true }).check(); await chip(p, '¿Postula a admisión especial USM?', 'No').check(); await chip(p, '¿Se derivó el caso?', 'No').check();
 await foto(p, '05-persona-existente');
 await ir(p, 'Mis atenciones'); await p.getByText('Hay una atención sin guardar').waitFor(); await p.getByRole('button', { name: 'Seguir con esta atención' }).click();
 await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); await p.getByText('Posible duplicado').waitFor(); await foto(p, '06-duplicado');
@@ -103,7 +109,7 @@ await p.getByRole('button', { name: 'Sí, guardar otra' }).click(); await p.getB
 // Se corta la red al guardar: no se pierde ni se duplica
 if (real) {
   await buscador.fill(doc); await p.keyboard.press('Enter'); await p.getByText('2 atenciones anteriores').waitFor();
-  await chip(p, 'Canal', 'Correo').check(); await p.getByLabel('Vacantes', { exact: true }).check(); await chip(p, '¿Postula a admisión especial USM?', 'No').check(); await chip(p, '¿Se derivó el caso?', 'No').check();
+  await chip(p, 'Canal', 'Correo').check(); await p.getByLabel('Vías de Admisión Especial', { exact: true }).check(); await chip(p, '¿Postula a admisión especial USM?', 'No').check(); await chip(p, '¿Se derivó el caso?', 'No').check();
   let cortes = 0; await p.route('**/rpc/guardar_atencion', async (r) => { if (r.request().method() === 'POST' && JSON.parse(r.request().postData()).p_confirmar_duplicado && !cortes++) { await r.fetch(); await r.abort(); } else await r.continue(); });
   await p.getByRole('button', { name: 'Guardar y nueva atención' }).click(); await p.getByRole('button', { name: 'Sí, guardar otra' }).click();
   await p.getByText('No hay conexión con el servidor').waitFor(); await p.unroute('**/rpc/guardar_atencion');
@@ -113,10 +119,10 @@ if (real) {
 }
 
 await ir(p, 'Mis atenciones'); await p.getByRole('button', { name: /Abrir atención de Martina/ }).last().click();
-await p.getByRole('button', { name: 'Editar' }).click(); await p.getByRole('checkbox', { name: 'Vida universitaria y residencias' }).check(); await p.getByRole('button', { name: 'Guardar cambios' }).click(); await p.getByText('Cambios guardados').waitFor();
+await p.getByRole('button', { name: 'Editar' }).click(); await p.getByRole('checkbox', { name: 'Resultados, Listas de Espera y Matrícula' }).check(); await p.getByRole('button', { name: 'Guardar cambios' }).click(); await p.getByText('Cambios guardados').waitFor();
 await foto(p, '07-mis-atenciones'); paso('promotor edita su atención del día'); await salir(p);
 
-await entrar(p, recep.u, recep.c); await p.getByRole('heading', { name: 'Casos derivados a Bienestar' }).waitFor();
+await entrar(p, recep.u, recep.c); await p.getByRole('heading', { name: 'Casos derivados a Asistente social' }).waitFor();
 await p.getByLabel('Nombre o documento').fill(doc); await p.getByText('1 caso', { exact: true }).waitFor();
 await p.getByRole('button', { name: /Abrir atención de Martina/ }).click(); await foto(p, '10-receptor'); await p.getByRole('button', { name: 'Marcar como resuelta' }).click();
 await p.getByLabel('Cómo se resolvió').fill('Se contactó por correo'); await p.getByRole('button', { name: 'Marcar como resuelta' }).click(); await p.getByText('Caso marcado como resuelto').waitFor(); paso('receptor resuelve su caso'); await salir(p);

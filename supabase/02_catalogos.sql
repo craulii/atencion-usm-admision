@@ -2,7 +2,9 @@
 -- Carreras: tabla de vacantes DEMRE 2027 en usm.cl/admision/admision-centralizada-paes
 --   y técnicas en usm.cl/admision/admision-ingreso-directo (revisado el 28-12-2026).
 -- Vías: usm.cl/admision/admision-especial.
--- PROVISORIO hasta que Admisión entregue las listas oficiales: canales, temáticas y destinos.
+-- Temáticas: lista entregada por Admisión el 28-12-2026.
+-- Destinos: aquí solo la unidad. Los que son personas se agregan en Administración > Listas,
+--   porque este repositorio es público.
 
 insert into public.catalogo (tipo, nombre, detalle, orden) values
   ('canal', 'Presencial', '', 1),
@@ -10,26 +12,15 @@ insert into public.catalogo (tipo, nombre, detalle, orden) values
   ('canal', 'WhatsApp', '', 3),
   ('canal', 'Correo', '', 4),
   ('canal', 'Otro', '', 5),
-  ('tematica', 'Postulación centralizada PAES', '', 1),
-  ('tematica', 'Ponderaciones y puntajes de corte', '', 2),
-  ('tematica', 'Vacantes', '', 3),
-  ('tematica', 'Admisión especial', '', 4),
-  ('tematica', 'Ingreso directo a carreras técnicas', '', 5),
-  ('tematica', 'Mallas y contenido de carreras', '', 6),
-  ('tematica', 'Campo laboral y títulos', '', 7),
-  ('tematica', 'Campus y sedes', '', 8),
-  ('tematica', 'Becas y premios USM', '', 9),
-  ('tematica', 'Gratuidad y beneficios del Estado', '', 10),
-  ('tematica', 'Aranceles y formas de pago', '', 11),
-  ('tematica', 'Matrícula', '', 12),
-  ('tematica', 'Lista de espera y repostulación', '', 13),
-  ('tematica', 'Fechas y calendario', '', 14),
-  ('tematica', 'Documentos requeridos', '', 15),
-  ('tematica', 'Problemas con la plataforma', '', 16),
-  ('tematica', 'Cambio de carrera o traslado', '', 17),
-  ('tematica', 'Vida universitaria y residencias', '', 18),
-  ('tematica', 'Inclusión y apoyo al estudiante', '', 19),
-  ('tematica', 'Otra consulta', '', 20),
+  ('tematica', 'Admisión Centralizada (PAES, Ponderaciones y Puntajes)', '', 1),
+  ('tematica', 'Vías de Ingreso para Mujeres (+ Mujeres en STEM)', '', 2),
+  ('tematica', 'Vías de Admisión Especial', '', 3),
+  ('tematica', 'Vías de Ingreso Directo (técnicos)', '', 4),
+  ('tematica', 'Aranceles, Gratuidad, Becas y Financiamiento', '', 5),
+  ('tematica', 'Carreras, Mallas y Novedades Académicas', '', 6),
+  ('tematica', 'Campus, Sedes y Vida Universitaria', '', 7),
+  ('tematica', 'Resultados, Listas de Espera y Matrícula', '', 8),
+  ('destino', 'Asistente social', '', 1),
   ('via', 'Ingreso Especial NEM', '', 1),
   ('via', 'Deportista Destacado USM', '', 2),
   ('via', 'Mujeres Líderes', '', 3),
@@ -46,9 +37,6 @@ insert into public.catalogo (tipo, nombre, detalle, orden) values
   ('via', 'Titulados de técnicos USM', '', 14),
   ('via', 'Reconocimiento de Aprendizajes Previos (RAP)', '', 15),
   ('via', 'Articulación USM', '', 16),
-  ('destino', 'Finanzas', '', 1),
-  ('destino', 'Bienestar', '', 2),
-  ('destino', 'Coordinación de Admisión', '', 3),
   ('carrera', 'Arquitectura', 'Casa Central Valparaíso', 1),
   ('carrera', 'Arquitectura', 'San Joaquín', 2),
   ('carrera', 'Construcción Civil', 'Casa Central Valparaíso', 3),

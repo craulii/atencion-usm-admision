@@ -45,11 +45,21 @@ export async function aExcel(filas) {
   return escribir(filas, { columns, sheet: 'Atenciones', stickyRowsCount: 1 }).toBlob();
 }
 
+export async function descargarCuentas(cuentas) {
+  const { default: escribir } = await import('write-excel-file/universal-single-thread');
+  const col = (titulo, k, width) => ({ header: { value: titulo, fontWeight: 'bold' }, value: (c) => c[k], type: String, width });
+  bajar(await escribir(cuentas, { columns: [col('Nombre', 'nombre', 36), col('Usuario', 'usuario', 26), col('Contraseña', 'clave', 18)], sheet: 'Cuentas' }).toBlob(), 'cuentas_centro_de_atencion.xlsx');
+}
+
 export async function descargar(filas, formato, nombre) {
   const blob = formato === 'csv' ? new Blob([aCsv(filas)], { type: 'text/csv;charset=utf-8' }) : await aExcel(filas);
+  bajar(blob, `${nombre}.${formato}`);
+}
+
+function bajar(blob, archivo) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${nombre}.${formato}`;
+  a.download = archivo;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

@@ -42,22 +42,23 @@ const USUARIOS = [
   ['coordinacion', 'Carla Coordinación', 'coordinacion'],
   ['promotor', 'Pablo Promotor', 'promotor'],
   ['promotor2', 'Paula Promotora', 'promotor'],
-  ['finanzas', 'Fernanda Finanzas', 'receptor', 'Finanzas'],
-  ['bienestar', 'Bastián Bienestar', 'receptor', 'Bienestar'],
+  ['asistente', 'Andrea Asistente', 'receptor', 'Asistente social'],
+  ['admision', 'Agustín Admisión', 'receptor', 'Equipo de Admisión (ejemplo)'],
   ['debaja', 'Débora De Baja', 'promotor', null, false],
 ];
 export const usuariosPrueba = [
   ['coordinacion', 'Coordinación', 've y administra todo'],
   ['promotor', 'Promotor', 'registra atenciones'],
   ['promotor2', 'Otra promotora', 'para comparar entre promotores'],
-  ['finanzas', 'Receptora de Finanzas', 'resuelve casos derivados'],
-  ['bienestar', 'Receptor de Bienestar', 'resuelve casos derivados'],
+  ['asistente', 'Asistente social', 'resuelve sus casos derivados'],
+  ['admision', 'Equipo de Admisión', 'resuelve sus casos derivados'],
   ['debaja', 'Usuaria de baja', 'no puede entrar'],
 ].map(([usuario, rol, detalle]) => ({ usuario, clave: CLAVE_PRUEBA, rol, detalle }));
 
 async function preparar() {
   const db = await abrir();
   await db.exec(base); await db.exec(esquema); await db.exec(catalogos);
+  await db.exec("insert into public.catalogo (tipo, nombre, orden) values ('destino', 'Equipo de Admisión (ejemplo)', 2)");
   const ids = {};
   for (const [usuario, nombre, rol, unidad = null, activo = true] of USUARIOS) {
     const { rows } = await db.query('insert into auth.users (email, clave) values ($1, $2) returning id', [usuario, CLAVE_PRUEBA]);
@@ -89,8 +90,8 @@ async function sembrar(db, ids) {
     await llamar(db, quien, 'guardar_atencion', {
       p_persona: persona || { tipo_documento: 'RUT', documento: `${n}-${dv(n)}`, nombres: nombres[i % 8], apellidos: `${apellidos[i % 5]} ${apellidos[(i + 2) % 5]}`,
         correo: `persona${i}@ejemplo.cl`, telefono: '+56 9 0000 0000', tipo_consultante: i % 6 ? 'Postulante' : 'Apoderado/a' },
-      p_atencion: { id, canal_id: canales[azar(4)], tematicas: varios(temas, 1 + azar(6)), carreras: varios(carreras, azar(4)),
-        admision_especial: esp, vias: esp === 'Sí' ? varios(vias, 1 + azar(2)) : [], derivada, destino_id: derivada ? destinos[azar(3)] : null,
+      p_atencion: { id, canal_id: canales[azar(4)], tematicas: varios(temas, 1 + azar(5)), carreras: varios(carreras, azar(4)),
+        admision_especial: esp, vias: esp === 'Sí' ? varios(vias, 1 + azar(2)) : [], derivada, destino_id: derivada ? destinos[azar(destinos.length)] : null,
         motivo_derivacion: derivada ? 'Necesita respuesta de la unidad' : '', comentarios: azar(2) ? 'Comentario de ejemplo de la demo.' : '',
         estado: !derivada && azar(8) === 0 ? 'Requiere seguimiento' : 'Resuelta' },
       p_confirmar_duplicado: true,

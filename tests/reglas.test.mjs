@@ -30,6 +30,7 @@ function rutNuevo() {
 before(async () => {
   db = await PGlite.create();
   for (const f of ['../src/lib/base-local.sql', '../supabase/01_esquema.sql', '../supabase/02_catalogos.sql']) await db.exec(leer(f));
+  await db.exec("insert into catalogo (tipo, nombre, orden) values ('destino', 'Finanzas', 2), ('destino', 'Bienestar', 3)");
   for (const [u, rol] of [['coord', 'coordinacion'], ['p1', 'promotor'], ['p2', 'promotor'], ['fin', 'receptor'], ['bien', 'receptor']]) {
     id[u] = (await db.query('insert into auth.users (email) values ($1) returning id', [u])).rows[0].id;
     await db.query(`insert into perfiles (id, usuario, nombre, rol, destino_id) values ($1,$2,$2,$3,

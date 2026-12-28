@@ -9,7 +9,7 @@ npm install
 npm run demo
 ```
 
-Usa datos inventados que se borran al recargar. Usuarios de prueba, todos con contraseña `demo`: `coordinacion`, `promotor`, `promotor2`, `finanzas`, `bienestar` y `debaja` (sin acceso, para ver el bloqueo). Están fijos en `src/lib/driver-demo.js` y no existen en producción. La demo corre el mismo SQL de producción dentro del navegador.
+Usa datos inventados que se borran al recargar. Usuarios de prueba, todos con contraseña `demo`: `coordinacion`, `promotor`, `promotor2`, `asistente`, `admision` y `debaja` (sin acceso, para ver el bloqueo). Están fijos en `src/lib/driver-demo.js` y no existen en producción. La demo corre el mismo SQL de producción dentro del navegador.
 
 Cada push a `main` publica esta misma demo en GitHub Pages: https://craulii.github.io/atencion-usm-admision/. Pages solo sirve para mostrarla; el sistema real va en Vercel.
 
@@ -23,7 +23,7 @@ Cada push a `main` publica esta misma demo en GitHub Pages: https://craulii.gith
    npm run crear-admin -- usuario "Nombre Apellido"
    ```
 5. **Vercel**: importa el repositorio y agrega las mismas tres variables. `SUPABASE_SERVICE_ROLE_KEY` es secreta: nunca le pongas el prefijo `VITE_`.
-6. Entra con esa cuenta. El resto de los usuarios se crea en Administración > Usuarios.
+6. Entra con esa cuenta. Agrega los destinos que son personas en Administración > Listas y crea al equipo en Administración > Usuarios. No guardes nombres ni contraseñas en este repositorio: es público.
 
 Usa un plan de Supabase con respaldo diario (Pro). El gratuito no lo incluye y pausa el proyecto si pasa una semana sin uso.
 
@@ -42,7 +42,7 @@ Usa un plan de Supabase con respaldo diario (Pro). El gratuito no lo incluye y p
 Todo esto lo hace Coordinación en **Administración**:
 
 - **Listas**: agregar, editar, ordenar, desactivar o pegar una lista completa desde Excel. Lo desactivado se sigue viendo en las atenciones antiguas.
-- **Usuarios**: crear, dar de baja, cambiar rol y generar contraseña nueva.
+- **Usuarios**: crear uno o pegar la lista del equipo completo, dar de baja, cambiar rol y generar contraseña nueva.
 - **Ajustes**: minutos del aviso de duplicado, cierre por inactividad, máximo de carreras y aviso de privacidad.
 - **Registro de cambios**: últimas 200 acciones. El detalle de una atención muestra su historial completo.
 
@@ -68,8 +68,6 @@ Las tablas están cerradas: el navegador solo puede llamar a las funciones de la
 
 | Pregunta abierta | Cómo quedó mientras tanto |
 |---|---|
-| Lista de temáticas | 20 provisorias, inventadas para partir. Reemplazar en Listas |
-| Destinos de derivación y correos | Finanzas, Bienestar y Coordinación de Admisión, sin correo |
 | Canales | Los cinco de la especificación |
 | Vías de admisión especial | Las 16 publicadas en usm.cl. Confirmar vigencia 2027 |
 | Oferta de carreras | 46 de la tabla DEMRE 2027 de usm.cl y 31 técnicas de ingreso directo. No están las vespertinas |
@@ -79,4 +77,3 @@ Las tablas están cerradas: el navegador solo puede llamar a las funciones de la
 | Conexión con CRM | No incluida |
 | Tiempo de conservación de los datos | Sin definir. No hay borrado automático |
 
-Antes de abrir: validar aviso de privacidad, conservación de datos y alojamiento con el área legal y TI de la USM.

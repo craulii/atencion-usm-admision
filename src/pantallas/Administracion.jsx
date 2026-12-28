@@ -3,6 +3,8 @@ import { rpc, crearUsuario, cambiarClave } from '#driver';
 import { Campo, Error, Ventana, useAccion, useSesion } from '../componentes/ui';
 import Cambios from '../componentes/Cambios';
 import { plural } from '../lib/formato';
+import { claveAleatoria, leerEquipo } from '../lib/usuario';
+import { descargarCuentas } from '../lib/exportar';
 
 const LISTAS = { tematica: 'Temáticas', carrera: 'Carreras', via: 'Vías de admisión especial', destino: 'Destinos de derivación', canal: 'Canales' };
 const DETALLE = { carrera: 'Campus o sede', destino: 'Correo (opcional)' };
@@ -71,16 +73,54 @@ function Listas() {
   );
 }
 
-// Sin letras ni números que se confundan al dictarla.
-function claveAleatoria() {
-  const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  return Array.from(crypto.getRandomValues(new Uint32Array(12)), (x) => abc[x % abc.length]).join('');
+// Alta de un equipo completo. Si una cuenta falla, sigue con las demás.
+function CrearVarios({ existentes, onCerrar, onListo }) {
+  const [texto, setTexto] = useState('');
+  const [avance, setAvance] = useState(null); // { hechas, total }
+  const [fin, setFin] = useState(null); // { cuentas, fallas }
+  const gente = leerEquipo(texto, existentes);
+  const malas = gente.filter((g) => g.error).length;
+  async function crear() {
+    const cuentas = []; const fallas = [];
+    for (const g of gente) {
+      setAvance({ hechas: cuentas.length + fallas.length, total: gente.length });
+      const clave = claveAleatoria();
+      try { await crearUsuario({ nombre: g.nombre, usuario: g.usuario, rol: 'promotor', destino_id: null }, clave); cuentas.push({ ...g, clave }); }
+      catch (e) { fallas.push({ ...g, error: e.message }); }
+    }
+    setFin({ cuentas, fallas }); setAvance(null); onListo();
+  }
+  const cerrar = () => { if (!avance) onCerrar(); };
+  if (fin) {
+    return (
+      <Ventana chica titulo="Cuentas creadas" onCerrar={cerrar}>
+        <div className="pila">
+          <p>{plural(fin.cuentas.length, 'cuenta creada', 'cuentas creadas')}. Descarga las contraseñas ahora: al cerrar no se vuelven a mostrar.</p>
+          {fin.cuentas.length > 0 && <div><button className="btn primario" onClick={() => descargarCuentas(fin.cuentas)}>Descargar usuarios y contraseñas</button></div>}
+          {fin.fallas.length > 0 && <div className="aviso rojo"><b>No se crearon:</b><ul>{fin.fallas.map((x) => <li key={x.usuario}>{x.nombre}: {x.error}</li>)}</ul></div>}
+          <p className="suave chico">Entrega a cada persona solo la suya y borra el archivo después.</p>
+        </div>
+      </Ventana>
+    );
+  }
+  return (
+    <Ventana titulo="Crear varios promotores" onCerrar={cerrar}>
+      <div className="pila">
+        <Campo titulo="Un nombre completo por línea" ayuda="Puedes copiar la columna desde Excel. El usuario se propone solo; para elegir otro, escribe: Nombre Apellido; usuario">
+          <textarea autoFocus rows={7} disabled={Boolean(avance)} value={texto} onChange={(e) => setTexto(e.target.value)} />
+        </Campo>
+        {gente.length > 0 && <div className="tabla" style={{ maxHeight: 280, overflowY: 'auto' }}><table><thead><tr><th>Nombre</th><th>Usuario</th></tr></thead><tbody>{gente.map((g, i) => <tr key={i}><td>{g.nombre}</td><td>{g.usuario} {g.error && <span className="error">{g.error}</span>}</td></tr>)}</tbody></table></div>}
+        <div className="fila"><button className="btn primario" disabled={!gente.length || malas > 0 || Boolean(avance)} onClick={crear}>{avance ? `Creando ${avance.hechas + 1} de ${avance.total}…` : gente.length ? `Crear ${plural(gente.length, 'cuenta', 'cuentas')}` : 'Crear cuentas'}</button>{malas > 0 && <Error>Corrige los usuarios marcados.</Error>}</div>
+      </div>
+    </Ventana>
+  );
 }
 
 function Usuarios() {
   const { catalogo, usuario: yo, avisar } = useSesion();
   const [filas, setFilas] = useState([]);
   const [u, setU] = useState(null);
+  const [varios, setVarios] = useState(false);
   const [entrega, setEntrega] = useState(null); // contraseña recién creada, se muestra una vez
   const { ocupado, error, setError, ejecutar } = useAccion();
   const cargar = async () => setFilas(await rpc('listar_usuarios'));
@@ -98,7 +138,8 @@ function Usuarios() {
   const nuevaClave = () => ejecutar(async () => { const clave = claveAleatoria(); await cambiarClave(u.id, clave); setU(null); setEntrega({ usuario: u.usuario, clave }); });
   return (
     <div className="pila">
-      <div><button className="btn primario" onClick={() => { setError(''); setU({ usuario: '', nombre: '', rol: 'promotor', destino_id: null, activo: true }); }}>Crear usuario</button></div>
+      <div className="fila"><button className="btn primario" onClick={() => { setError(''); setU({ usuario: '', nombre: '', rol: 'promotor', destino_id: null, activo: true }); }}>Crear usuario</button><button className="btn" onClick={() => setVarios(true)}>Crear varios promotores</button></div>
+      {varios && <CrearVarios existentes={filas.map((x) => x.usuario)} onCerrar={() => setVarios(false)} onListo={cargar} />}
       {!u && <Error>{error}</Error>}
       <div className="tabla"><table>
         <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acceso</th><th><span className="oculto">Acciones</span></th></tr></thead>
