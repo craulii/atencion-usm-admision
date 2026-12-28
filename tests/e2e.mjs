@@ -82,7 +82,7 @@ await p.waitForFunction(() => document.activeElement?.hasAttribute('data-nombres
 await p.keyboard.type('Martina'); await p.keyboard.press('Tab'); await p.keyboard.type('Ejemplo Prueba'); await p.keyboard.press('Tab');
 await p.keyboard.type('martina@ejemplo.cl'); await p.keyboard.press('Tab'); await p.keyboard.type('987654321'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
 assert.equal(await p.getByLabel('Teléfono o WhatsApp').inputValue(), '+56 9 8765 4321');
-await p.keyboard.press('Control+Enter'); await p.getByText('Falta completar 4 datos').waitFor(); await foto(p, '03-errores', { fullPage: true });
+await p.keyboard.press('Control+Enter'); await p.getByText('Falta completar 4 datos').waitFor(); await p.waitForTimeout(100); await foto(p, '03-errores', { fullPage: true });
 await chip(p, 'Canal', 'Presencial').focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Tab');
 for (const t of ['paes', 'mujeres', 'aranceles', 'mallas', 'campus', `pegado ${suf}`]) { await p.keyboard.type(t); await p.keyboard.press('Enter'); }
 await p.getByText('6 marcadas').waitFor();
