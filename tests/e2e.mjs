@@ -22,6 +22,11 @@ async function entrar(p, u, c) {
   await p.getByLabel('Usuario').fill(u); await p.getByLabel('Contraseña').fill(c);
   await p.getByRole('button', { name: 'Entrar' }).click();
 }
+async function primerIngreso(p, x) {
+  await entrar(p, x.u, x.c); await p.getByText('Elige tu contraseña').waitFor();
+  x.c = 'clave-propia-123'; await p.getByLabel('Contraseña nueva').fill(x.c); await p.getByLabel('Repítela').fill(x.c); await foto(p, '02-primer-ingreso');
+  await p.getByRole('button', { name: 'Cambiar contraseña' }).click();
+}
 const ir = (p, t) => p.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: t }).click();
 const salir = async (p, nombre) => { await p.locator('.cuenta > button').click(); await p.getByRole('button', { name: 'Cerrar sesión' }).click(); await p.getByLabel('Usuario').waitFor(); };
 const rut = (n) => { let t = 0, m = 2; for (const d of String(n).split('').reverse()) { t += d * m; m = m === 7 ? 2 : m + 1; } const r = 11 - (t % 11); return `${n}-${r === 11 ? 0 : r === 10 ? 'K' : r}`; };
@@ -62,7 +67,7 @@ await p.getByRole('button', { name: 'Listas' }).click(); await p.getByRole('butt
 await p.getByLabel('Un valor por línea').fill(`Tema pegado ${suf}\nOtro tema ${suf}`); await p.getByRole('button', { name: 'Importar 2 valores' }).click();
 await p.getByText('Lista actualizada').waitFor(); await p.getByRole('cell', { name: `Tema pegado ${suf}`, exact: true }).waitFor(); paso('pegar una lista en el catálogo');
 
-await salir(p); await entrar(p, promo.u, promo.c); await p.getByText('Ingresa el RUT para comenzar').waitFor();
+await salir(p); await primerIngreso(p, promo); await p.getByText('Ingresa el RUT para comenzar').waitFor(); paso('primer ingreso obliga a cambiar la contraseña');
 assert.deepEqual(await p.getByRole('navigation', { name: 'Principal' }).getByRole('button').allTextContents(), ['Atención', 'Mis atenciones']);
 await foto(p, '02-atencion-vacia'); paso('promotor ve solo sus dos pantallas');
 
@@ -113,7 +118,7 @@ await ir(p, 'Mis atenciones'); await p.getByRole('button', { name: /Abrir atenci
 await p.getByRole('button', { name: 'Editar' }).click(); await p.getByRole('checkbox', { name: 'Resultados, Listas de Espera y Matrícula' }).check(); await p.getByRole('button', { name: 'Guardar cambios' }).click(); await p.getByText('Cambios guardados').waitFor();
 await foto(p, '07-mis-atenciones'); paso('promotor edita su atención del día'); await salir(p);
 
-await entrar(p, recep.u, recep.c); await p.getByRole('heading', { name: 'Casos derivados a Asistente social' }).waitFor();
+await primerIngreso(p, recep); await p.getByRole('heading', { name: 'Casos derivados a Asistente social' }).waitFor();
 await p.getByLabel('Nombre o documento').fill(doc); await p.getByText('1 caso', { exact: true }).waitFor();
 await p.getByRole('button', { name: /Abrir atención de Martina/ }).click(); await foto(p, '10-receptor'); await p.getByRole('button', { name: 'Marcar como resuelta' }).click();
 await p.getByLabel('Cómo se resolvió').fill('Se contactó por correo'); await p.getByRole('button', { name: 'Marcar como resuelta' }).click(); await p.getByText('Caso marcado como resuelto').waitFor(); paso('receptor resuelve su caso'); await salir(p);

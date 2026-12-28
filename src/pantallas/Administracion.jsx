@@ -98,7 +98,7 @@ function CrearVarios({ existentes, onCerrar, onListo }) {
           <p>{plural(fin.cuentas.length, 'cuenta creada', 'cuentas creadas')}. Descarga las contraseñas ahora: al cerrar no se vuelven a mostrar.</p>
           {fin.cuentas.length > 0 && <div><button className="btn primario" onClick={() => descargarCuentas(fin.cuentas)}>Descargar usuarios y contraseñas</button></div>}
           {fin.fallas.length > 0 && <div className="aviso rojo"><b>No se crearon:</b><ul>{fin.fallas.map((x) => <li key={x.usuario}>{x.nombre}: {x.error}</li>)}</ul></div>}
-          <p className="suave chico">Entrega a cada persona solo la suya y borra el archivo después.</p>
+          <p className="suave chico">Entrega a cada persona solo la suya y borra el archivo después. Al entrar por primera vez, el sistema les pide cambiarla.</p>
         </div>
       </Ventana>
     );
@@ -143,7 +143,7 @@ function Usuarios() {
       {!u && <Error>{error}</Error>}
       <div className="tabla"><table>
         <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acceso</th><th><span className="oculto">Acciones</span></th></tr></thead>
-        <tbody>{filas.map((x) => <tr key={x.id} className={x.activo ? '' : 'apagada'}><td>{x.nombre}</td><td>{x.usuario}</td><td>{ROLES[x.rol]}{x.destino && ` (${x.destino})`}</td><td>{x.activo ? 'Activo' : 'De baja'}</td><td><button className="btn mini" onClick={() => { setError(''); setU(x); }} aria-label={`Editar a ${x.nombre}`}>Editar</button></td></tr>)}</tbody>
+        <tbody>{filas.map((x) => <tr key={x.id} className={x.activo ? '' : 'apagada'}><td>{x.nombre}</td><td>{x.usuario}</td><td>{ROLES[x.rol]}{x.destino && ` (${x.destino})`}</td><td>{!x.activo ? 'De baja' : x.debe_cambiar ? 'Aún no entra' : 'Activo'}</td><td><button className="btn mini" onClick={() => { setError(''); setU(x); }} aria-label={`Editar a ${x.nombre}`}>Editar</button></td></tr>)}</tbody>
       </table></div>
       {u && (
         <Ventana chica titulo={u.id ? `Editar a ${u.nombre}` : 'Crear usuario'} onCerrar={() => setU(null)}>
@@ -160,7 +160,7 @@ function Usuarios() {
       )}
       {entrega && (
         <Ventana chica titulo="Contraseña lista" onCerrar={() => setEntrega(null)}>
-          <div className="pila"><p>Entrégala en persona o por un medio privado. No se vuelve a mostrar.</p>
+          <div className="pila"><p>Entrégala en persona o por un medio privado. No se vuelve a mostrar, y el sistema pedirá cambiarla al entrar.</p>
             <dl className="datos"><dt>Usuario</dt><dd><b>{entrega.usuario}</b></dd><dt>Contraseña</dt><dd><b style={{ fontSize: '1.2rem', userSelect: 'all' }}>{entrega.clave}</b></dd></dl></div>
         </Ventana>
       )}

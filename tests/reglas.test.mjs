@@ -29,7 +29,7 @@ function rutNuevo() {
 
 before(async () => {
   db = await PGlite.create();
-  for (const f of ['./base-local.sql', '../supabase/migrations/20261228210000_esquema.sql', '../supabase/migrations/20261228210100_catalogos.sql']) await db.exec(leer(f));
+  for (const f of ['./base-local.sql', '../supabase/migrations/20261228210000_esquema.sql', '../supabase/migrations/20261228210100_catalogos.sql', '../supabase/migrations/20261228220000_cambio_de_clave.sql']) await db.exec(leer(f));
   await db.exec("insert into catalogo (tipo, nombre, orden) values ('destino', 'Finanzas', 2), ('destino', 'Bienestar', 3)");
   for (const [u, rol] of [['coord', 'coordinacion'], ['p1', 'promotor'], ['p2', 'promotor'], ['fin', 'receptor'], ['bien', 'receptor']]) {
     id[u] = (await db.query('insert into auth.users (email) values ($1) returning id', [u])).rows[0].id;
@@ -194,4 +194,27 @@ test('exportar respeta filtros y queda registrado; el reporte cuadra', async () 
 
 test('Coordinación no puede quitarse su propio acceso', async () => {
   await assert.rejects(como('coord', 'guardar_usuario', { p: { id: id.coord, usuario: 'coord', nombre: 'c', rol: 'promotor', activo: true } }), /propio acceso/);
+});
+
+test('contraseña entregada por Coordinación: hay que cambiarla antes de usar el sistema', async () => {
+  id.nueva = (await db.query("insert into auth.users (email, clave) values ('nueva', 'entregada') returning id")).rows[0].id;
+  await como('coord', 'guardar_usuario', { p: { id: id.nueva, usuario: 'nueva', nombre: 'Nueva', rol: 'promotor' } });
+  const antes = await como('nueva', 'sesion');
+  assert.deepEqual([antes.usuario.debe_cambiar, antes.catalogo.length], [true, 0]);
+  const buscar = () => como('nueva', 'buscar_persona', { p_tipo: 'RUT', p_documento: '12345678-5' });
+  await assert.rejects(buscar(), /cambia la contraseña/);
+  await assert.rejects(guardar('nueva', atencion(), persona({ documento: rutNuevo() })), /cambia la contraseña/);
+  // editar sus datos no la libera; cambiar la contraseña sí
+  await como('coord', 'guardar_usuario', { p: { id: id.nueva, usuario: 'nueva', nombre: 'Nueva 2', rol: 'promotor', activo: true } });
+  await assert.rejects(buscar(), /cambia la contraseña/);
+  await db.query("update auth.users set clave = 'propia' where id = $1", [id.nueva]);
+  assert.equal((await como('nueva', 'sesion')).usuario.debe_cambiar, undefined);
+  await buscar();
+  // si Coordinación genera otra, vuelve a pedir el cambio
+  await db.query("update auth.users set clave = 'otra' where id = $1", [id.nueva]);
+  await como('coord', 'auditar_clave', { p_id: id.nueva });
+  await assert.rejects(buscar(), /cambia la contraseña/);
+  const lista = await como('coord', 'listar_usuarios');
+  assert.ok(lista.every((u) => !('clave_inicial' in u)));
+  assert.equal(lista.find((u) => u.usuario === 'nueva').debe_cambiar, true);
 });
