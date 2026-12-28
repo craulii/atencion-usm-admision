@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), apiLocal],
     // Al navegador solo llegan la dirección y la llave pública.
     define: { __SUPABASE_URL__: JSON.stringify(url), __SUPABASE_LLAVE__: JSON.stringify(publica) },
+    optimizeDeps: { exclude: ['@electric-sql/pglite'] },
     build: { target: 'es2022' },
   };
 });

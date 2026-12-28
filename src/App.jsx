@@ -31,7 +31,13 @@ function Ingreso({ onEntrar, mensaje }) {
         <Campo titulo="Contraseña"><input required type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} /></Campo>
         <Error>{error}</Error>
         <button className="btn primario" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
-        <p className="suave chico">¿Olvidaste tu contraseña? Pide una nueva a Coordinación.</p>
+        {conexion.esDemo ? (
+          <div className="aviso ambar pila junta">
+            <p className="chico"><b>Demo con datos inventados</b> que se borran al recargar. Entra con un clic, o escribe el usuario con la contraseña <b>demo</b>.</p>
+            <ul className="pruebas">{conexion.usuariosPrueba.map((u) => (
+              <li key={u.usuario}><button type="button" className="btn mini" disabled={ocupado} onClick={() => entrar(u.usuario, u.clave)}>{u.usuario}</button><span className="chico"><b>{u.rol}</b>, {u.detalle}</span></li>))}</ul>
+          </div>)
+          : <p className="suave chico">¿Olvidaste tu contraseña? Pide una nueva a Coordinación.</p>}
       </form>
     </div>
   );
@@ -105,6 +111,7 @@ export default function App() {
 
   return (
     <Contexto.Provider value={{ usuario, catalogo, config, recargar, avisar, setSucio }}>
+      {conexion.esDemo && <div className="demo">Demo con datos inventados. No ingreses datos reales.</div>}
       <header className="barra">
         <img src={logo} alt="Universidad Técnica Federico Santa María" />
         <nav aria-label="Principal">{permitidas.map((k) => <button key={k} aria-current={k === actual ? 'page' : undefined} onClick={() => ir(k)}>{PANTALLAS[k][0]}</button>)}</nav>

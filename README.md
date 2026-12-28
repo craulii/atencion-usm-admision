@@ -2,6 +2,8 @@
 
 Registro de atenciones a postulantes: ficha por RUT, temáticas, carreras, admisión especial, derivaciones, reportes y exportación. Tercer software para Admisión, con el mismo stack del tótem (React + Vite + Supabase + Vercel).
 
+> **Esta es la rama `demo`.** Corre sin servidor, con datos inventados que se borran al recargar: `npm install` y `npm run dev`. Usuarios de prueba, todos con contraseña `demo`: `coordinacion`, `promotor`, `promotor2`, `asistente`, `admision` y `debaja` (sin acceso, para ver el bloqueo). La versión final está en `main`.
+
 ## Ramas y despliegue automático
 
 | Rama | Qué es | Dónde se publica |

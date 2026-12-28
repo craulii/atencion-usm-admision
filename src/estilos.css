@@ -117,3 +117,7 @@ dialog > header { position: sticky; top: 0; z-index: 12; display: flex; justify-
   .barras li { grid-template-columns: 1fr; gap: .1rem; }
 }
 @media (prefers-reduced-motion: no-preference) { .chip, .btn { transition: background-color .12s; } }
+
+/* Demo */
+.demo { background: var(--oro); color: #2b2300; text-align: center; font-weight: 600; font-size: .87rem; padding: .3rem 1rem; }
+.pruebas li { display: grid; grid-template-columns: 118px 1fr; gap: .7rem; align-items: center; padding: .25rem 0; }
