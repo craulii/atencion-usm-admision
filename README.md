@@ -11,6 +11,8 @@ Registro de atenciones a postulantes: ficha por RUT, temáticas, carreras, admis
 | `main` | Versión final | Vercel (la página) y Supabase (las tablas), con cada push |
 | `demo` | La misma app con datos inventados, sin servidor | GitHub Pages: https://craulii.github.io/atencion-usm-admision/ |
 
+El estado de cada despliegue se ve junto al commit en GitHub.
+
 Para llevar cambios de `main` a la demo: `git checkout demo && git merge main && git push`.
 
 ## Cómo está conectado
@@ -41,7 +43,7 @@ Copia `.env.example` a `.env.local` con las llaves de una base **de pruebas** y 
 Todo esto lo hace Coordinación en **Administración**:
 
 - **Listas**: agregar, editar, ordenar, desactivar o pegar una lista completa desde Excel. Lo desactivado se sigue viendo en las atenciones antiguas.
-- **Usuarios**: crear uno o pegar la lista del equipo completo, dar de baja, cambiar rol y generar contraseña nueva.
+- **Usuarios**: crear uno o pegar la lista del equipo completo, dar de baja, cambiar rol y generar contraseña nueva. Cada cuenta parte con una contraseña única que hay que cambiar en el primer ingreso.
 - **Ajustes**: minutos del aviso de duplicado, cierre por inactividad, máximo de carreras y aviso de privacidad.
 - **Registro de cambios**: últimas 200 acciones. El detalle de una atención muestra su historial completo.
 

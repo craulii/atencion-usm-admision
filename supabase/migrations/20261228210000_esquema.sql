@@ -1,6 +1,6 @@
 -- Centro de Atención Admisión USM: esquema completo.
 -- Supabase aplica los archivos de esta carpeta, en orden, con cada push a main.
--- No edites uno ya aplicado: crea otro con fecha posterior.
+-- No edites uno ya aplicado: crea otro archivo con fecha posterior.
 --
 -- Idea general: las tablas quedan cerradas (RLS sin políticas) y el navegador
 -- solo puede llamar a las funciones de la sección "API". Ahí viven los permisos

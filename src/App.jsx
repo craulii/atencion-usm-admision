@@ -43,17 +43,15 @@ function Ingreso({ onEntrar, mensaje }) {
   );
 }
 
-function MiClave({ onCerrar, avisar }) {
+function FormClave({ onListo }) {
   const [clave, setClave] = useState(''); const [otra, setOtra] = useState('');
   const { ocupado, error, setError, ejecutar } = useAccion();
   return (
-    <Ventana chica titulo="Cambiar mi contraseña" onCerrar={onCerrar}>
-      <form className="pila" onSubmit={(e) => { e.preventDefault(); if (clave !== otra) { setError('Las contraseñas no coinciden.'); return; } ejecutar(async () => { await conexion.cambiarMiClave(clave); avisar('Contraseña cambiada'); onCerrar(); }); }}>
-        <Campo titulo="Contraseña nueva" ayuda={`Al menos ${CLAVE_MIN} caracteres.`}><input autoFocus required minLength={CLAVE_MIN} type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} /></Campo>
-        <Campo titulo="Repítela"><input required type="password" autoComplete="new-password" value={otra} onChange={(e) => setOtra(e.target.value)} /></Campo>
-        <Error>{error}</Error><div><button className="btn primario" disabled={ocupado}>Cambiar contraseña</button></div>
-      </form>
-    </Ventana>
+    <form className="pila" onSubmit={(e) => { e.preventDefault(); if (clave !== otra) { setError('Las contraseñas no coinciden.'); return; } ejecutar(async () => { await conexion.cambiarMiClave(clave); await onListo(); }); }}>
+      <Campo titulo="Contraseña nueva" ayuda={`Al menos ${CLAVE_MIN} caracteres.`}><input autoFocus required minLength={CLAVE_MIN} type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} /></Campo>
+      <Campo titulo="Repítela"><input required type="password" autoComplete="new-password" value={otra} onChange={(e) => setOtra(e.target.value)} /></Campo>
+      <Error>{error}</Error><div><button className="btn primario" disabled={ocupado}>Cambiar contraseña</button></div>
+    </form>
   );
 }
 
@@ -105,6 +103,19 @@ export default function App() {
   if (!sesion) return <Ingreso onEntrar={abrir} mensaje={mensaje} />;
 
   const { usuario, catalogo, config } = sesion;
+  if (usuario.debe_cambiar) {
+    return (
+      <div className="ingreso">
+        <div className="lado"><img src={logo} alt="Universidad Técnica Federico Santa María" /></div>
+        <div className="caja pila">
+          <h1>Elige tu contraseña</h1>
+          <p>Hola, {usuario.nombre}. La que te entregaron sirve solo para este primer ingreso.</p>
+          <FormClave onListo={recargar} />
+          <div><button className="enlace" onClick={() => salir()}>Salir sin cambiarla</button></div>
+        </div>
+      </div>
+    );
+  }
   const permitidas = Object.keys(PANTALLAS).filter((k) => PANTALLAS[k][1].includes(usuario.rol));
   const actual = permitidas.includes(pantalla) ? pantalla : permitidas[0];
   const ir = (k) => { if (k === actual) return; const f = () => { sucio.current = false; setPantalla(k); history.replaceState(null, '', `#${k}`); }; if (sucio.current) setPendiente(() => f); else f(); };
@@ -121,7 +132,7 @@ export default function App() {
         </div>
       </header>
       {PANTALLAS[actual][2]()}
-      {miClave && <MiClave avisar={avisar} onCerrar={() => setMiClave(false)} />}
+      {miClave && <Ventana chica titulo="Cambiar mi contraseña" onCerrar={() => setMiClave(false)}><FormClave onListo={() => { avisar('Contraseña cambiada'); setMiClave(false); }} /></Ventana>}
       {pendiente && <Ventana chica titulo="Hay una atención sin guardar" onCerrar={() => setPendiente(null)}><div className="pila"><p>Si continúas, se pierde lo que escribiste.</p><div className="fila"><button className="btn primario" onClick={() => setPendiente(null)}>Seguir con esta atención</button><button className="btn peligro" onClick={() => { setPendiente(null); pendiente(); }}>Descartarla</button></div></div></Ventana>}
       <Inactividad minutos={Number(config.minutos_inactividad)} onVencer={() => salir('La sesión se cerró por inactividad.')} />
       <div role="status">{brindis && <div className="brindis">{brindis.texto}</div>}</div>
